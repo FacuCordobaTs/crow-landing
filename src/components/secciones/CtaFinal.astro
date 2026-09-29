@@ -1,0 +1,35 @@
+---
+import Icon from '../ui/Icon.astro'
+import Logo from '../ui/Logo.astro'
+import { enlaceWhatsapp, URL_ADMIN } from '../../data/oferta'
+---
+
+<section class="tema-noche px-5 pb-20 sm:px-8 sm:pb-28">
+  <div class="cta revelar relative mx-auto max-w-[1200px] overflow-hidden rounded-[36px] px-7 py-16 text-center sm:px-12 sm:py-24">
+    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+      <Logo variante="solo" size={520} class="absolute -bottom-28 -right-14 rotate-[-8deg] text-white opacity-[.045]" />
+    </div>
+    <div class="relative">
+      <p class="antetitulo justify-center">Tu próxima noche</p>
+      <h2 class="titulo-lg mx-auto mt-5 max-w-[18ch]">Empezá con todo <em>resuelto.</em></h2>
+      <p class="bajada mx-auto mt-5 max-w-xl">Contanos tu próximo evento por WhatsApp y armamos la propuesta a tu medida.</p>
+      <div class="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <a href={enlaceWhatsapp()} target="_blank" rel="noopener" class="boton boton-marfil w-full max-w-xs sm:w-auto">
+          <Icon name="message-circle" class="size-[18px]" stroke={2.2} />Hablemos
+        </a>
+        <a href={URL_ADMIN} target="_blank" rel="noopener" class="boton boton-linea w-full max-w-xs sm:w-auto">
+          Entrar al panel<Icon name="arrow-up-right" class="size-4" />
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    background:
+      radial-gradient(40rem 22rem at 20% 0%, rgb(194 168 124 / .16), transparent 70%),
+      linear-gradient(160deg, #17171a, #101012 55%, #0d0d0f);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .09), 0 40px 90px -40px rgb(194 168 124 / .35);
+  }
+</style>

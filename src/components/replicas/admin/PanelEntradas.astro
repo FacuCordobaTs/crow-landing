@@ -1,0 +1,97 @@
+---
+import Icon from '../../ui/Icon.astro'
+import AdminEvento from './AdminEvento.astro'
+import { ASISTENTES, ENTRADAS } from '../../../data/demo'
+import { entero } from '../../../data/oferta'
+
+/**
+ * Réplica de la sección Entradas de un evento (admin/src/components/events/ticket-types.tsx y
+ * attendee-table.tsx): los tipos de entrada con su cupo y su ventana de ingreso, y la lista de
+ * asistentes con su estado y de dónde vino cada venta (web, promotor o directa).
+ */
+const filtro = 'flex h-9 w-fit items-center justify-between gap-1.5 rounded-xl border border-white/[0.1] bg-white/[0.05] px-3 text-[13px] whitespace-nowrap text-foreground'
+const precio = (n: number) => `$ ${entero(n)}`
+const cabecera = 'h-10 text-left align-middle text-[11px] font-normal lowercase whitespace-nowrap text-white/45'
+---
+
+<AdminEvento seccion="entradas" estado="on_sale" titulo="Entradas">
+  <div slot="accion" class="flex flex-col items-end gap-1 pb-0.5">
+    <div class="flex items-center gap-2">
+      <span class="text-[13px] font-semibold text-white/60">Evento +18</span>
+      <span class="inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-transparent bg-input/80 shadow-xs">
+        <span class="block size-7 rounded-full bg-background shadow-lg"></span>
+      </span>
+    </div>
+  </div>
+
+  <section class="w-full">
+    <div class="flex flex-wrap items-center gap-3">
+      <h2 class="mr-auto text-2xl font-bold tracking-tight text-foreground">Tipos de entrada</h2>
+      <span class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#FF9500] px-4 text-sm font-medium text-white">
+        <Icon name="plus" class="mr-1.5 h-4 w-4" />Nuevo tipo
+      </span>
+    </div>
+    <div class="mt-4 space-y-2">
+      {ENTRADAS.map((t) => (
+        <div class="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02]">
+          <div class="flex w-full items-center gap-3 px-4 py-3 text-left">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="truncate text-[16px] font-medium text-white">{t.nombre}</span>
+              </div>
+              <span class="text-[13px] text-white/40">{t.vendidas} / {t.cupo}</span>
+              {t.ingreso && <p class="mt-1 text-xs text-amber-300">{t.ingreso}</p>}
+            </div>
+            <span class="shrink-0 text-[16px] font-semibold text-white">{precio(t.precio)}</span>
+            <Icon name="chevron-down" class="h-4 w-4 shrink-0 text-white/30" />
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="w-full space-y-5">
+    <div class="flex flex-wrap items-center gap-3">
+      <h2 class="mr-auto text-2xl font-bold tracking-tight text-foreground">Asistentes</h2>
+      <span class="inline-flex h-10 shrink-0 items-center justify-center rounded-xl bg-[#FF9500] px-4 text-sm font-medium text-white">
+        <Icon name="plus" class="mr-1.5 h-4 w-4" />Nueva venta
+      </span>
+      <div class="relative basis-full">
+        <Icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-white/30" />
+        <div class="flex h-9 w-full items-center rounded-xl border border-white/[0.1] bg-white/[0.05] pl-8 text-[13px] text-white/25">Buscar asistente</div>
+      </div>
+      <span class={filtro}>Todos los tipos<Icon name="chevron-down" class="size-4 text-muted-foreground" /></span>
+      <span class={filtro + ' min-w-[100px]'}>Todos<Icon name="chevron-down" class="size-4 text-muted-foreground" /></span>
+      <span class={filtro + ' min-w-[115px]'}>Todos los orígenes<Icon name="chevron-down" class="size-4 text-muted-foreground" /></span>
+      <span class={filtro + ' min-w-[135px]'}>Todos los promotores<Icon name="chevron-down" class="size-4 text-muted-foreground" /></span>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl">
+      <table class="w-full caption-bottom text-sm">
+        <thead>
+          <tr class="border-b border-white/[0.06]">
+            <th class={cabecera + ' w-10 pl-4 px-2'}>Nº</th>
+            <th class={cabecera + ' pl-4 px-2'}>Asistente</th>
+            <th class={cabecera + ' px-2'}>Tipo</th>
+            <th class={cabecera + ' px-2'}>Estado</th>
+            <th class={cabecera + ' px-2'}>Correo</th>
+            <th class={cabecera + ' pr-4 px-2'}>Origen</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ASISTENTES.map((a, i) => (
+            <tr class="border-0">
+              <td class:list={['p-2 py-3.5 pl-4 align-middle font-mono text-[12px] tabular-nums whitespace-nowrap text-zinc-600', i > 0 && 'border-t border-white/[0.06]']}>{a.n}</td>
+              <td class:list={['p-2 py-3.5 pl-4 align-middle text-[15px] font-medium whitespace-nowrap text-foreground', i > 0 && 'border-t border-white/[0.06]']}>{a.nombre}</td>
+              <td class:list={['p-2 py-3.5 align-middle text-[15px] whitespace-nowrap text-white/50', i > 0 && 'border-t border-white/[0.06]']}>{a.tipo}</td>
+              <td class:list={['p-2 py-3.5 align-middle whitespace-nowrap', i > 0 && 'border-t border-white/[0.06]']}><span class="text-[11px] font-normal lowercase text-white/40">{a.estado}</span></td>
+              <td class:list={['p-2 py-3.5 pr-4 align-middle text-[13px] whitespace-nowrap text-white/35', i > 0 && 'border-t border-white/[0.06]']}>{a.correo}</td>
+              <td class:list={['p-2 py-3.5 pr-4 align-middle text-[12px] whitespace-nowrap text-white/45', i > 0 && 'border-t border-white/[0.06]']}>{a.origen}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="px-1 text-[13px] text-white/35">812 resultados</p>
+  </section>
+</AdminEvento>

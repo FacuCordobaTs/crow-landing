@@ -1,0 +1,102 @@
+---
+import Icon from '../../ui/Icon.astro'
+import type { NombreIcono } from '../../ui/lucide'
+import { EVENTO } from '../../../data/demo'
+
+/**
+ * El espacio de trabajo de un evento en el panel (admin/src/pages/EventDashboardPage.tsx +
+ * EventLayout): volver, encabezado permanente con nombre, estado y modalidad, y —salvo en vivo y
+ * cerrado, que reemplazan el espacio de trabajo— la navegación lateral de secciones.
+ * Es de la app en modo oscuro (`<html class="dark">`): fondo negro, acento naranja #FF9500.
+ * Va dentro de <Ventana ancho={1280}> (en el ancho de 1280 la app usa `max-w-7xl` con 32 px de margen).
+ */
+type Seccion = 'resumen' | 'pagina' | 'entradas' | 'barra' | 'equipo' | 'acceso' | 'finanzas'
+
+interface Props {
+  seccion?: Seccion | null
+  estado?: 'on_sale' | 'live' | 'closed'
+  /** Título de la sección (`SectionShell`). Sin sección, el contenido va directo. */
+  titulo?: string
+}
+
+const { seccion = 'resumen', estado = 'on_sale', titulo } = Astro.props
+
+const secciones: { id: Seccion; etiqueta: string; icono: NombreIcono }[] = [
+  { id: 'resumen', etiqueta: 'Resumen', icono: 'layout-dashboard' },
+  { id: 'pagina', etiqueta: 'Página', icono: 'globe' },
+  { id: 'entradas', etiqueta: 'Entradas', icono: 'ticket' },
+  { id: 'barra', etiqueta: 'Barra', icono: 'wine' },
+  { id: 'equipo', etiqueta: 'Equipo', icono: 'users' },
+  { id: 'acceso', etiqueta: 'Acceso', icono: 'ban' },
+  { id: 'finanzas', etiqueta: 'Finanzas', icono: 'trending-up' },
+]
+const etiquetaEstado = { on_sale: 'En venta', live: 'En vivo', closed: 'Cerrado' }[estado]
+---
+
+<div class="app-admin dark relative h-full w-full overflow-hidden bg-black text-white">
+  <header class="sticky top-0 z-30 bg-[#0a0a0a]">
+    <div class="flex items-center gap-2 px-8 py-3">
+      <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white/30">
+        <Icon name="chevron-left" class="h-5 w-5" />
+      </span>
+    </div>
+  </header>
+
+  <div class="mx-auto max-w-7xl px-8 py-6">
+    <header class="flex flex-wrap items-start justify-between gap-4 border-b border-white/[0.08] pb-6">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-4xl font-extrabold tracking-tight">{EVENTO.nombre}</h1>
+          <span class="rounded-full border border-white/[0.12] bg-white/[0.04] px-3 py-1 text-[12px] font-semibold text-white/60">{etiquetaEstado}</span>
+          <span class="rounded-full border border-[#FF9500]/20 bg-[#FF9500]/[0.06] px-3 py-1 text-[12px] font-semibold text-[#FFB340]">Gestión integral</span>
+        </div>
+        <p class="mt-2 truncate text-[15px] text-zinc-500">{EVENTO.fechaEncabezado} · {EVENTO.lugar}</p>
+      </div>
+      <div class="flex shrink-0 flex-wrap items-center gap-3">
+        {estado === 'on_sale' && (
+          <span class="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-[#FF9500] px-4 text-[14px] font-semibold text-white">Arrancar ahora</span>
+        )}
+        {estado === 'live' && (
+          <span class="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-white/[0.15] bg-white/[0.05] px-4 text-[14px] font-semibold text-white/80">Cerrar el evento</span>
+        )}
+        {estado === 'closed' && (
+          <span class="flex items-center gap-1.5 rounded-lg border border-white/[0.15] bg-white/[0.05] px-4 py-2 text-[13px] font-medium text-white/70">
+            <Icon name="share-2" class="h-3.5 w-3.5" />
+            Compartir reporte
+          </span>
+        )}
+      </div>
+    </header>
+
+    {seccion ? (
+      <div class="flex gap-10 pt-6">
+        <nav class="h-fit w-44 shrink-0">
+          <div class="flex flex-col gap-1">
+            {secciones.map((s) => (
+              <span
+                class:list={[
+                  'flex w-full shrink-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-[14px] font-semibold',
+                  s.id === seccion ? 'bg-[#FF9500] text-white' : 'text-white/40',
+                ]}
+              >
+                <Icon name={s.icono} class="h-4 w-4 shrink-0" />
+                <span>{s.etiqueta}</span>
+              </span>
+            ))}
+          </div>
+        </nav>
+        <main class="min-w-0 flex-1 pb-32">
+          <section class="space-y-8">
+            <div class="flex items-end justify-between gap-4">
+              <h2 class="text-4xl font-extrabold tracking-tight">{titulo}</h2>
+              <slot name="accion" />
+            </div>
+            <slot />
+          </section>
+        </main>
+      </div>
+    ) : (
+      <slot />
+    )}
+  </div>
+</div>

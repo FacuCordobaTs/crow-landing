@@ -1,0 +1,49 @@
+---
+import Qr from '../cliente/Qr.astro'
+import { COMPRADORA, EVENTO, POS } from '../../../data/demo'
+
+/**
+ * El recibo de la barra que sale de la impresora térmica, con el formato real de
+ * admin/src/lib/printerUtils.ts (`formatReciboVentaBarra`, 32 columnas): el detalle, el total, el
+ * medio de pago y el QR del pedido completo. El barman lo escanea en el POS y sirve toda la venta de
+ * una vez, también para ventas sin DNI. Lo imprime la app de escritorio de Crow (Windows, ESC/POS).
+ */
+interface Props {
+  class?: string
+}
+
+const { class: className } = Astro.props
+const ancho = 32
+const plata = (n: number) => `$${n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+const fila = (izq: string, der: string) => izq + ' '.repeat(Math.max(1, ancho - izq.length - der.length)) + der
+const linea = '-'.repeat(ancho)
+const total = POS.carrito.reduce((s, i) => s + i.precio * i.cantidad, 0)
+---
+
+<div class:list={['recibo', className]}>
+  <pre class="text-center text-[19px] font-bold leading-tight">CROW</pre>
+  <pre class="text-center">{EVENTO.nombre}</pre>
+  <pre class="text-center">{`Barra: ${POS.barra}`}</pre>
+  <pre class="mt-1.5">{linea}</pre>
+  <pre>{fila('Fecha:', '25/10/26 01:14')}</pre>
+  <pre>{fila('Cajero:', POS.cajero)}</pre>
+  <pre>{fila('Cliente:', COMPRADORA.nombre)}</pre>
+  <pre>{linea}</pre>
+  {POS.carrito.map((i) => (
+    <>
+      <pre>{i.nombre}</pre>
+      <pre>{fila(`  ${i.cantidad} x ${plata(i.precio)}`, plata(i.precio * i.cantidad))}</pre>
+    </>
+  ))}
+  <pre>{linea}</pre>
+  <pre class="recibo-alto font-bold">{fila('TOTAL', plata(total))}</pre>
+  <pre>{fila('Pago:', 'Saldo')}</pre>
+  <pre class="mt-2 text-center text-[14px] font-bold">ENTREGA</pre>
+  <pre class="text-center">Presenta este QR en la barra</pre>
+  <pre class="text-center">para servir tu pedido</pre>
+  <div class="my-2.5 flex justify-center">
+    <Qr texto="crow_sale_5b1e8c7a2f94d30e6a1b9c48d7f25e03" class="size-[150px] [image-rendering:pixelated]" />
+  </div>
+  <pre class="text-center">Comprobante: 5b1e8c7a2f94</pre>
+  <pre class="text-center">Gracias por tu compra!</pre>
+</div>

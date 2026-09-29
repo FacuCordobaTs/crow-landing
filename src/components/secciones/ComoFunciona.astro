@@ -1,0 +1,171 @@
+---
+import PantallaPaso from './PantallaPaso.astro'
+
+type ClavePantalla = 'portada' | 'pago' | 'qr' | 'puerta' | 'barra' | 'cierre'
+interface Paso {
+  titulo: string
+  texto: string
+  pantalla: ClavePantalla
+}
+
+const pasos: Paso[] = [
+  {
+    titulo: 'Publicás tu evento y compartís el link',
+    texto: 'Cargás el flyer, la fecha, el lugar y los tipos de entrada. Tu página vive en crow.ar/tu-evento: la pegás en Instagram o en un estado de WhatsApp y se abre desde el navegador, sin descargar nada.',
+    pantalla: 'portada',
+  },
+  {
+    titulo: 'Tu invitado elige y paga',
+    texto: 'Entradas y, si armaste la barra, tragos y botellas por adelantado en un mismo carrito. Paga con Mercado Pago, con tarjeta o por transferencia, que se confirma sola.',
+    pantalla: 'pago',
+  },
+  {
+    titulo: 'Le llegan sus entradas con QR',
+    texto: 'Un mail con el comprobante y un código QR por cada entrada y por cada consumo. También las ve en su comprobante web cuando quiera, sin capturas de pantalla.',
+    pantalla: 'qr',
+  },
+  {
+    titulo: 'En la puerta, un escaneo',
+    texto: 'El guardia lee el QR con la cámara de su celular. Verde: entra. Rojo: no entra, y ve el motivo: ya usada, fuera de horario, menor de edad o en tu lista de admisión.',
+    pantalla: 'puerta',
+  },
+  {
+    titulo: 'En la barra, sin fila',
+    texto: 'Lo que compraron por adelantado se retira con un QR, y lo que se cobra en la barra sale con un recibo que también lo lleva. El barman escanea y sirve todo de una vez.',
+    pantalla: 'barra',
+  },
+  {
+    titulo: 'Y al terminar, el reporte ya está',
+    texto: 'Cada barra cuenta su efectivo contra lo que el sistema esperaba y cerrás el evento. Queda el resultado neto, los ingresos por origen y por método, cada promotor y un link para compartirlo.',
+    pantalla: 'cierre',
+  },
+]
+---
+
+<section id="como-funciona" class="tema-noche relative py-24 sm:py-32">
+  <div class="contenedor">
+    <div class="revelar max-w-3xl">
+      <p class="antetitulo"><span class="rn">II</span>Cómo funciona</p>
+      <h2 class="titulo-lg mt-4">Así viaja <em>una noche</em> con Crow</h2>
+      <p class="bajada mt-5 max-w-2xl">Del link que compartís a la caja que se cuenta al final. Seguila paso a paso.</p>
+    </div>
+
+    <div class="historia mt-14 lg:mt-0 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+      <ol class="relative">
+        {pasos.map((p, i) => (
+          <li class:list={['paso', i === 0 && 'activo']} data-paso={i}>
+            <div class="paso-texto max-w-md">
+              <span class="paso-numero">{i + 1}</span>
+              <h3 class="mt-5 font-display text-[30px] font-medium leading-[1.12] sm:text-[34px]" style="color:var(--fg)">
+                {p.titulo}
+              </h3>
+              <p class="texto mt-4 text-[17px]">{p.texto}</p>
+            </div>
+            <div class="paso-pantalla lg:hidden">
+              <PantallaPaso pantalla={p.pantalla} movil />
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="hidden lg:block">
+        <div class="escenario">
+          {pasos.map((p, i) => (
+            <div class:list={['escena', i === 0 && 'activa']} data-escena={i} aria-hidden={i === 0 ? undefined : 'true'}>
+              <PantallaPaso pantalla={p.pantalla} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .paso { padding-bottom: 88px; }
+  .paso:last-child { padding-bottom: 0; }
+  .paso-numero {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--fg);
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px var(--panel-borde);
+    transition: background-color .4s, color .4s, box-shadow .4s;
+  }
+  .paso-pantalla { margin-top: 32px; }
+  .paso-pantalla :global(.pantalla-telefono) { width: min(74%, 300px); margin: 0 auto; }
+
+  @media (min-width: 1024px) {
+    .paso {
+      min-height: 76vh;
+      display: flex;
+      align-items: center;
+      padding-bottom: 0;
+    }
+    .paso-texto { opacity: .3; transition: opacity .5s var(--ease-suave); }
+    .paso.activo .paso-texto { opacity: 1; }
+    .paso.activo .paso-numero { background: var(--color-ivory); color: #101012; box-shadow: 0 10px 26px -8px rgb(194 168 124 / .6); }
+
+    .escenario { position: sticky; top: 12vh; height: 76vh; }
+    .escena {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(26px) scale(.97);
+      transition: opacity .55s var(--ease-suave), transform .7s var(--ease-suave);
+      pointer-events: none;
+    }
+    .escena.activa { opacity: 1; transform: none; }
+    .escena :global(.pantalla-telefono) { height: 100%; aspect-ratio: 412 / 866; }
+    /* La ventana se come el margen derecho de la página para que el reporte se lea mejor. */
+    .escena:has(:global(.pantalla-ventana)) { justify-content: flex-start; }
+    .escena :global(.pantalla-ventana) {
+      flex: none;
+      width: calc(100% + max(0px, (100vw - 1200px) / 2) + 8px);
+    }
+    .paso:first-child { min-height: 60vh; }
+  }
+</style>
+
+<script>
+  const pasos = [...document.querySelectorAll<HTMLElement>('.historia .paso')]
+  const escenas = [...document.querySelectorAll<HTMLElement>('.historia .escena')]
+  let actual = 0
+
+  function activar(i: number) {
+    if (i === actual) return
+    actual = i
+    pasos.forEach((p, j) => p.classList.toggle('activo', j === i))
+    escenas.forEach((e, j) => {
+      const activa = j === i
+      e.classList.toggle('activa', activa)
+      if (activa) {
+        e.removeAttribute('aria-hidden')
+        // Vuelve a correr las apariciones (línea del escáner, avisos) de la escena que entra.
+        e.querySelectorAll<HTMLElement>('.aparece, .linea-escaner').forEach((el) => {
+          el.style.animation = 'none'
+          void el.offsetWidth
+          el.style.animation = ''
+        })
+      } else {
+        e.setAttribute('aria-hidden', 'true')
+      }
+    })
+  }
+
+  if ('IntersectionObserver' in window && escenas.length) {
+    const io = new IntersectionObserver((entradas) => {
+      for (const e of entradas) if (e.isIntersecting) activar(Number((e.target as HTMLElement).dataset.paso))
+    }, { rootMargin: '-48% 0px -48% 0px' })
+    pasos.forEach((p) => io.observe(p))
+  }
+</script>

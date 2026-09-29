@@ -1,0 +1,117 @@
+---
+import Icon from '../ui/Icon.astro'
+
+/**
+ * El «antes»: tres momentos de la noche resueltos a mano. Son escenas ilustrativas (un chat, una hoja
+ * de lista, una fila), sin cifras: no se mide nada de nadie.
+ */
+const chat = [
+  { yo: false, texto: 'hola! cuánto sale la entrada?', hora: '19:12' },
+  { yo: true, texto: '$14.000, te paso el alias', hora: '19:15' },
+  { yo: false, texto: '📷 Foto · comprobante', hora: '19:31', foto: true },
+  { yo: false, texto: 'me pasás el QR?? 🙏', hora: '22:47' },
+]
+const lista = [
+  { nombre: 'Herrera, Tomás', tachado: false },
+  { nombre: 'Ríos, Julieta', tachado: true },
+  { nombre: 'Aguirre, Martín', tachado: false },
+  { nombre: 'Paz, Agustina', tachado: false, nota: '¿VIP?' },
+  { nombre: 'Sosa, Nicolás', tachado: true },
+]
+const cards = [
+  {
+    titulo: 'Vender por chat',
+    puntos: [
+      'Pasás el alias y revisás los comprobantes de a uno.',
+      'Las entradas viajan como capturas: nadie sabe cuántas circulan.',
+      'Cada cambio de último momento es un mensaje más.',
+    ],
+  },
+  {
+    titulo: 'Una puerta a ciegas',
+    puntos: [
+      'Una lista en papel que nadie terminó de actualizar.',
+      'No sabés quién entró ni cuánta gente hay adentro.',
+      'Los menores y los vetados se detectan a ojo.',
+    ],
+  },
+  {
+    titulo: 'Barras que no cierran',
+    puntos: [
+      'Se cobra en efectivo y por transferencia, sin registro por barra.',
+      'Filas para pedir y filas para retirar.',
+      'A las seis de la mañana, la cuenta no cierra.',
+    ],
+  },
+]
+---
+
+<section data-nav-dia class="tema-dia py-24 sm:py-32">
+  <div class="contenedor">
+    <div class="revelar mx-auto max-w-3xl text-center">
+      <p class="antetitulo"><span class="rn">I</span>El problema</p>
+      <h2 class="titulo-lg mt-4">Una noche se complica <em>en los detalles.</em></h2>
+      <p class="bajada mx-auto mt-5 max-w-2xl">Entradas que se cobran por chat, una puerta que decide con una lista de papel, filas en la barra y una cuenta final que nadie termina de cerrar. Todo eso se puede resolver antes de que abran las puertas.</p>
+    </div>
+
+    <div class="mt-14 grid gap-5 lg:grid-cols-3">
+      {cards.map((c, i) => (
+        <article class="revelar tarjeta flex flex-col overflow-hidden p-7 sm:p-8" style={`--retraso:${i * 110}ms`}>
+          <h3 class="text-xl font-semibold tracking-tight">{c.titulo}</h3>
+
+          <div class="mt-6 flex h-[196px] flex-col justify-center overflow-hidden rounded-2xl p-4 ring-1" style="background:#EFEAE0;--tw-ring-color:var(--panel-borde)" aria-hidden="true">
+            {i === 0 && (
+              <div class="space-y-1.5">
+                {chat.map((m) => (
+                  <div class:list={['flex', m.yo ? 'justify-end' : 'justify-start']}>
+                    <span class:list={[
+                      'max-w-[82%] rounded-lg px-2.5 py-1.5 text-[13.5px] leading-snug shadow-[0_1px_.5px_rgba(11,20,26,.13)]',
+                      m.yo ? 'rounded-tr-none bg-[#D9FDD3]' : 'rounded-tl-none bg-white',
+                      m.foto && 'italic text-ink-3',
+                    ]}>
+                      {m.texto}<span class="ml-2 align-bottom text-[10.5px] text-[#667781]">{m.hora}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {i === 1 && (
+              <div class="mx-auto w-full max-w-[250px] rotate-[-1.5deg] rounded-md bg-white px-5 py-3 shadow-[0_1px_3px_rgba(0,0,0,.12)]" style="background-image:repeating-linear-gradient(to bottom, transparent 0 29px, rgb(80 110 170 / .18) 29px 30px)">
+                {lista.map((l) => (
+                  <p class:list={['h-[30px] font-display text-[19px] italic leading-[30px] text-ink', l.tachado && 'line-through decoration-[#C0392B] decoration-2 opacity-55']}>
+                    {l.nombre}{l.nota && <span class="ml-2 font-sans text-[12px] not-italic text-[#C0392B]">{l.nota}</span>}
+                  </p>
+                ))}
+              </div>
+            )}
+            {i === 2 && (
+              <div class="flex flex-col items-center gap-4">
+                <div class="flex items-end gap-1.5">
+                  {Array.from({ length: 9 }, (_, k) => (
+                    <Icon name="user-round" class:list={['size-[26px] text-ink', k > 5 && 'opacity-40']} stroke={1.7} />
+                  ))}
+                </div>
+                <div class="h-1.5 w-full max-w-[250px] rounded-full bg-ink/80"></div>
+                <p class="font-display text-[19px] italic text-ink-2">Total: ¿$ ??? ?</p>
+              </div>
+            )}
+          </div>
+
+          <ul class="mt-7 space-y-3.5 text-[16px]" style="color:var(--fg-2)">
+            {c.puntos.map((p) => (
+              <li class="flex gap-3"><Icon name="circle-x" class="mt-0.5 size-5 text-[#C0392B]" />{p}</li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </div>
+
+    <div class="revelar mt-5 flex flex-col items-start gap-5 rounded-[28px] bg-ink p-7 text-ivory sm:flex-row sm:items-center sm:p-9">
+      <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-ivory text-ink"><Icon name="zap" class="size-6" /></span>
+      <p class="text-[19px] leading-snug text-ivory/75 sm:text-[21px]">
+        <b class="font-semibold text-ivory">Con Crow, todo queda registrado desde la primera venta.</b> Sin planillas, sin capturas y sin adivinar cómo va la noche.
+      </p>
+      <a href="#como-funciona" class="boton boton-marfil shrink-0 sm:ml-auto">Ver cómo<Icon name="arrow-right" class="size-4" /></a>
+    </div>
+  </div>
+</section>

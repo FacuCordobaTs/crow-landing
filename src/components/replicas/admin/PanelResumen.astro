@@ -1,0 +1,55 @@
+---
+import AdminEvento from './AdminEvento.astro'
+import { ENTRADAS, PROMOTORES, RESUMEN } from '../../../data/demo'
+import { entero, pesosApp as pesos } from '../../../data/oferta'
+
+/**
+ * Réplica del Resumen de un evento «En venta» (admin/src/components/events/event-summary-dashboard.tsx
+ * → `CommercialPulse`): vendidas y recaudado en grande, las entradas por tipo, las ventas por
+ * promotor y la proyección contra el punto de equilibrio.
+ */
+---
+
+<AdminEvento seccion="resumen" estado="on_sale" titulo="Resumen">
+  <div class="space-y-8">
+    <div class="grid gap-4 grid-cols-2">
+      <article class="rounded-2xl border border-white/[0.06] px-6 py-6">
+        <p class="text-[13px] lowercase text-white/45">vendidas</p>
+        <p class="mt-1 text-5xl font-bold tabular-nums tracking-tight text-white">
+          {entero(RESUMEN.vendidas)}<span class="text-2xl font-medium text-white/35"> / {entero(RESUMEN.capacidad)}</span>
+        </p>
+      </article>
+      <article class="rounded-2xl border border-white/[0.06] px-6 py-6">
+        <p class="text-[13px] lowercase text-white/45">recaudado</p>
+        <p class="mt-1 text-5xl font-bold tabular-nums tracking-tight text-white">{pesos(RESUMEN.recaudado)}</p>
+      </article>
+    </div>
+
+    <div class="space-y-3">
+      {ENTRADAS.map((t) => (
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px]">
+          <span class="text-white/70">{t.nombre} · {entero(t.vendidas)}/{entero(t.cupo)}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="space-y-3">
+      <h3 class="text-[13px] lowercase text-white/45">ventas por promotor</h3>
+      <div class="space-y-1.5">
+        {PROMOTORES.map((p) => (
+          <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
+            <div class="min-w-0">
+              <p class="truncate text-[15px] font-medium text-foreground">{p.nombre}</p>
+              <p class="text-[12px] text-white/40">{entero(p.entradas)} entradas · {entero(p.consumos)} consumos</p>
+            </div>
+            <p class="shrink-0 text-[15px] font-semibold tabular-nums text-foreground">{pesos(p.recaudado)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <p class="border-t border-white/[0.06] pt-5 text-[15px] text-white/70">
+      Vas <span class="font-semibold text-white">{entero(RESUMEN.vendidas)}</span> de <span class="font-semibold text-white">~{entero(RESUMEN.equilibrio)}</span> entradas para cubrir costos.
+    </p>
+  </div>
+</AdminEvento>

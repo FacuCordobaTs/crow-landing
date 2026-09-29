@@ -1,0 +1,78 @@
+---
+import Icon from '../../ui/Icon.astro'
+import { EVENTO, PROMOTORES } from '../../../data/demo'
+import { pesosApp } from '../../../data/oferta'
+
+/**
+ * Réplica del área del promotor (admin/src/pages/PromoterPage.tsx), en su celular: sólo ve los eventos
+ * a los que lo asignaron y sus propias ventas. Cada promotor tiene su link (`crow.ar/aurora?promotor=…`):
+ * las compras que entran por ahí quedan a su nombre, y la productora sabe quién vendió cuánto.
+ * Va dentro de <Telefono> sin barra de navegador.
+ *
+ * Las cifras son las de Carla en el panel del equipo (PROMOTORES[0]): 148 entradas, y de los
+ * $ 3.472.000 que suma con consumos, $ 2.384.000 son de entradas (36 Early + 71 General + 41 VIP).
+ */
+const carla = PROMOTORES[0]
+const recaudadoEntradas = 36 * 9000 + 71 * 14000 + 41 * 26000
+const ventas = [
+  { nombre: 'Tomás Herrera', tipo: 'VIP', precio: 26000 },
+  { nombre: 'Agustina Paz', tipo: 'General', precio: 14000 },
+  { nombre: 'Julieta Ríos', tipo: 'Early', precio: 9000 },
+  { nombre: 'Nicolás Sosa', tipo: 'VIP', precio: 26000 },
+]
+---
+
+<main class="app-admin dark relative h-full w-full overflow-hidden bg-black pt-[54px] text-white">
+  <header class="border-b border-zinc-800 bg-black px-5 py-4">
+    <div class="flex items-center justify-between gap-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-widest text-[#FF9500]">Crow · Promotores</p>
+        <h1 class="mt-1 text-xl font-bold">Hola, {carla.nombre}</h1>
+      </div>
+      <span class="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-sm font-medium text-zinc-500"><Icon name="log-out" class="h-4 w-4" />Salir</span>
+    </div>
+  </header>
+
+  <div class="space-y-6 px-5 py-7">
+    <section class="rounded-3xl bg-[#FF9500] p-6 text-white">
+      <p class="text-sm text-white/75">{EVENTO.nombre} · 24 oct</p>
+      <h2 class="mt-2 text-3xl font-bold">Mis ventas</h2>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <div class="rounded-2xl bg-black/10 p-4">
+          <Icon name="users" class="h-5 w-5" />
+          <p class="mt-3 text-2xl font-bold">{carla.entradas}</p>
+          <p class="text-sm text-white/75">entradas vendidas</p>
+        </div>
+        <div class="rounded-2xl bg-black/10 p-4">
+          <Icon name="trending-up" class="h-5 w-5" />
+          <p class="mt-3 text-2xl font-bold">{pesosApp(recaudadoEntradas)}</p>
+          <p class="text-sm text-white/75">recaudado</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-3xl bg-zinc-900 p-6 shadow-sm">
+      <h2 class="font-bold">Mi link de venta</h2>
+      <p class="mt-1 text-sm text-zinc-500">Compartilo para que las compras de este evento queden asociadas a vos.</p>
+      <div class="mt-4 flex gap-2">
+        <div class="flex h-11 min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap rounded-md border border-input bg-input/30 px-2.5 font-mono text-xs shadow-xs">https://crow.ar/aurora?promotor=7c1e9b4a-2f6d-4e08-9a53-b1d84c07e6a2</div>
+        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-[#FF9500] text-white"><Icon name="copy" class="h-4 w-4" /></span>
+      </div>
+    </section>
+
+    <section class="rounded-3xl bg-zinc-900 p-6 shadow-sm">
+      <h2 class="font-bold">Entradas vendidas</h2>
+      <div class="mt-4 divide-y divide-zinc-800">
+        {ventas.map((v) => (
+          <div class="flex items-center justify-between gap-3 py-3">
+            <div class="min-w-0">
+              <p class="truncate font-medium">{v.nombre}</p>
+              <p class="text-sm text-zinc-500">{v.tipo} · {pesosApp(v.precio)}</p>
+            </div>
+            <span class="rounded-full bg-zinc-800 px-2.5 py-1 text-xs font-medium text-zinc-300">Emitida</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,69 @@
+---
+import Icon from '../ui/Icon.astro'
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import Ventana from '../marcos/Ventana.astro'
+import ReportePagina from '../replicas/admin/ReportePagina.astro'
+import CierreCajas from '../replicas/admin/CierreCajas.astro'
+import type { NombreIcono } from '../ui/lucide'
+
+const puntos: { icono: NombreIcono; titulo: string; texto: string }[] = [
+  { icono: 'banknote', titulo: 'Cada barra cuenta su efectivo', texto: 'Contás la caja de cada puesto y Crow te muestra la diferencia contra lo que esperaba.' },
+  { icono: 'chart-column', titulo: 'Resultado neto, contra lo proyectado', texto: 'Ingresos por origen y por método, gastos, mercadería consumida y lo que sobra en stock.' },
+  { icono: 'share-2', titulo: 'Un link para compartir', texto: 'Se lo mandás a tu socio o al dueño del lugar: ve el reporte, no tu panel.' },
+  { icono: 'lock', titulo: 'Queda congelado', texto: 'El reporte guarda los números del cierre: no cambian si después tocás un precio.' },
+]
+---
+
+<section id="cierre" class="tema-noche relative overflow-hidden py-24 sm:py-32">
+  <div class="fondo-cierre pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="contenedor relative grid items-center gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
+    <div class="revelar relative order-2 lg:order-1">
+      <div class="relative mx-auto hidden max-w-[720px] sm:block">
+        <div class="ml-[8%] w-[92%] overflow-hidden rounded-[14px] shadow-[0_2px_4px_rgb(0_0_0/.4),0_40px_80px_-30px_rgb(0_0_0/.8),0_60px_120px_-50px_rgb(194_168_124/.2)]">
+          <Escala ancho={900} alto={820} etiqueta="El reporte de cierre de Aurora: resultado neto contra proyectado, liquidación, ingresos por origen y por método, y cajas por puesto">
+            <Ventana ancho={900} alto={820} url="admin.crow.ar/r/aurora" fade><ReportePagina parte="arriba" /></Ventana>
+          </Escala>
+        </div>
+        <div class="absolute bottom-0 -left-[2%] w-[28%] drop-shadow-[0_30px_50px_rgba(0,0,0,0.65)]">
+          <Escala ancho={412} alto={866} etiqueta="La ceremonia de cierre en el celular: cada barra cuenta su efectivo contra lo esperado">
+            <Telefono fondo="#000"><CierreCajas /></Telefono>
+          </Escala>
+        </div>
+        <div class="pb-[30%]"></div>
+      </div>
+
+      <div class="mx-auto w-[min(72%,300px)] drop-shadow-[0_30px_50px_rgba(0,0,0,0.6)] sm:hidden">
+        <Escala ancho={412} alto={866} etiqueta="La ceremonia de cierre en el celular: cada barra cuenta su efectivo contra lo esperado">
+          <Telefono fondo="#000"><CierreCajas /></Telefono>
+        </Escala>
+      </div>
+    </div>
+
+    <div class="order-1 lg:order-2">
+      <div class="revelar">
+        <p class="antetitulo"><span class="rn">VIII</span>Cierre</p>
+        <h2 class="titulo-lg mt-4">Cuando termina la noche, <em>el reporte ya está.</em></h2>
+        <p class="bajada mt-5 max-w-xl">Cerrar el evento es contar cada caja y listo. Crow guarda la foto del cierre —lo que entró, lo que se gastó y lo que quedó— tal como estaba esa noche.</p>
+      </div>
+
+      <ul class="mt-10 space-y-6">
+        {puntos.map((p, i) => (
+          <li class="revelar flex gap-4" style={`--retraso:${i * 70}ms`}>
+            <span class="rasgo-icono grid size-11 shrink-0 place-items-center rounded-2xl"><Icon name={p.icono} class="size-5" /></span>
+            <div>
+              <p class="text-[17px] font-semibold tracking-tight" style="color:var(--fg)">{p.titulo}</p>
+              <p class="mt-1 text-[15.5px] leading-relaxed" style="color:var(--fg-2)">{p.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fondo-cierre {
+    background: radial-gradient(52rem 30rem at 30% 55%, rgb(194 168 124 / .09), transparent 70%);
+  }
+</style>

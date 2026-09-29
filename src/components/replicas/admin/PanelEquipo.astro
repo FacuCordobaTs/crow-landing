@@ -1,0 +1,64 @@
+---
+import Icon from '../../ui/Icon.astro'
+import AdminEvento from './AdminEvento.astro'
+import { EQUIPO } from '../../../data/demo'
+
+/**
+ * Réplica de la sección Equipo de un evento (admin/src/components/events/event-staff-tab.tsx):
+ * las personas del equipo agrupadas por rol (Barra, Seguridad, Promotor), a qué barra va cada
+ * bartender y el link de venta de cada promotor. «Invitar empleado» crea un link/QR de acceso.
+ */
+const boton = 'inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-[min(var(--radius-md),10px)] border border-white/[0.14] bg-transparent px-2.5 text-sm font-medium text-white/70'
+const grupos = [
+  { titulo: 'Barra', miembros: EQUIPO.barra.map((m) => ({ nombre: m.nombre, rol: 'Barra', barra: m.barra })) },
+  { titulo: 'Seguridad', miembros: EQUIPO.seguridad.map((m) => ({ nombre: m.nombre, rol: 'Seguridad' })) },
+  { titulo: 'Promotor', miembros: EQUIPO.promotores.map((m) => ({ nombre: m.nombre, rol: 'Promotor', link: true })) },
+]
+---
+
+<AdminEvento seccion="equipo" estado="on_sale" titulo="Equipo">
+  <div class="space-y-6">
+    <div class="flex flex-wrap items-center gap-3">
+      <div class="mr-auto">
+        <p class="text-[17px] font-medium text-foreground">Equipo de la productora</p>
+        <p class="mt-1 text-[13px] text-white/40">Sumá al evento a las personas disponibles en tu equipo.</p>
+      </div>
+      <span class="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#FF9500] px-4 text-sm font-medium text-white">
+        <Icon name="user-plus" class="h-4 w-4" />Invitar empleado
+      </span>
+    </div>
+
+    <div class="space-y-7">
+      {grupos.map((g) => (
+        <section>
+          <p class="mb-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/35">{g.titulo} · {g.miembros.length}</p>
+          <div class="space-y-3">
+            <div>
+              <p class="mb-1.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white/25">Asignados al evento</p>
+              <div class="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02]">
+                {g.miembros.map((m, i) => (
+                  <div class:list={['flex flex-wrap items-center gap-3 px-4 py-3', i > 0 && 'border-t border-white/[0.06]']}>
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate text-[14px] text-white/80">{m.nombre}</p>
+                      <p class="text-[12px] text-white/40">{m.rol}</p>
+                    </div>
+                    {'link' in m && (
+                      <span class={boton}><Icon name="external-link" class="h-3.5 w-3.5" />Ver link</span>
+                    )}
+                    {'barra' in m && (
+                      <span class="flex h-8 w-40 items-center justify-between gap-1.5 rounded-md border border-white/[0.14] bg-transparent py-2 pr-2 pl-2.5 text-xs whitespace-nowrap text-white/70">
+                        {m.barra}<Icon name="chevron-down" class="size-4 text-muted-foreground" />
+                      </span>
+                    )}
+                    <span class={boton}>Reinvitar</span>
+                    <span class={boton}>Quitar</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</AdminEvento>

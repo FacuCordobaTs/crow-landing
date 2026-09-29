@@ -1,0 +1,154 @@
+---
+import Icon from '../../ui/Icon.astro'
+import ProductoTarjeta from './ProductoTarjeta.astro'
+import FilaCobro from './FilaCobro.astro'
+import { BOTELLAS, CARRITO, CARRITO_ITEMS, CARRITO_TOTAL, ENTRADAS, TRAGOS } from '../../../data/demo'
+import { pesosExactos } from '../../../data/oferta'
+
+/**
+ * Réplica del paso de consumos en el diseño clásico (event-detail-page.tsx → `MinimalStoreStep`,
+ * `MinimalShelfRail`, `MinimalProductShelf`, `MinimalCartPanel`, `MinimalBottomBar`): el riel de
+ * secciones a la derecha (Tragos · Botellas · Tus Tickets), las tarjetas en dos columnas y la barra
+ * de cobro abajo. Fondo `#0a0a0a` sólido: sin vidrio.
+ * `estante`: `null` = primera vez (riel abierto al medio), `glass`/`bottle` = una sección, `cart` = el pedido.
+ * Va dentro de <Telefono url="crow.ar/aurora"> (viewport de 390 × 704).
+ */
+interface Props {
+  estante?: 'glass' | 'bottle' | 'cart' | null
+}
+
+const { estante = 'glass' } = Astro.props
+
+// El pedido de la historia: 2 General + 1 VIP + 2 Gin Tonic.
+const cantEntradas = CARRITO.entradas
+const cantConsumos = CARRITO.consumos
+const items = CARRITO_ITEMS
+const total = CARRITO_TOTAL
+
+const abierto = estante === null
+const botones = [
+  { id: 'glass', etiqueta: 'Tragos', icono: 'wine' },
+  { id: 'bottle', etiqueta: 'Botellas', icono: 'bottle-wine' },
+  { id: 'cart', etiqueta: 'Tus Tickets', icono: 'ticket' },
+] as const
+
+const productos = estante === 'bottle' ? BOTELLAS : TRAGOS
+const encabezado = estante === 'bottle' ? 'Botellas' : 'Clásicos'
+const lineasEntradas = ENTRADAS.filter((t) => cantEntradas[t.id]).map((t) => ({ nombre: t.nombre, cantidad: cantEntradas[t.id], sub: t.precio * cantEntradas[t.id] }))
+const lineasConsumos = TRAGOS.filter((c) => cantConsumos[c.id]).map((c) => ({ nombre: c.nombre, cantidad: cantConsumos[c.id], sub: c.precio * cantConsumos[c.id] }))
+const encabezadoSeccion = 'mb-2 mt-1 px-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/45'
+---
+
+<div class="app-cliente dark relative h-full w-full overflow-hidden bg-[#0a0a0a] text-white">
+  <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 z-10 h-24 bg-gradient-to-b from-[#0a0a0a] to-transparent"></div>
+
+  <!-- Volver -->
+  <nav class="absolute left-0 top-4 z-40 rounded-r-2xl bg-neutral-900 py-1 pr-1 shadow-[14px_0_44px_-16px_rgba(0,0,0,0.9)]" aria-label="Volver">
+    <span class="relative flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-r-xl text-white/60">
+      <Icon name="chevron-left" class="size-[1.35rem]" stroke={2} />
+    </span>
+  </nav>
+
+  {abierto && (
+    <h2 class="absolute inset-x-0 top-[208px] z-40 px-6 text-center text-xl font-semibold leading-tight text-white">
+      <span class="block">Elegí qué consumos</span>
+      <span class="block">querés comprar</span>
+    </h2>
+  )}
+
+  <!-- Riel de secciones -->
+  <nav
+    class:list={[
+      'absolute top-1/2 z-40 flex -translate-y-1/2 flex-col gap-px bg-neutral-900 py-1 pl-1 shadow-[-14px_0_44px_-16px_rgba(0,0,0,0.9)]',
+      abierto ? 'w-52 rounded-2xl pr-1' : 'rounded-l-2xl',
+    ]}
+    style={`right:${abierto ? '91px' : '0'}`}
+    aria-label="Secciones"
+  >
+    {botones.map((b) => {
+      const activo = estante === b.id
+      return (
+        <span
+          class:list={[
+            'relative flex h-[3.25rem] items-center',
+            abierto ? 'w-full justify-start gap-3 rounded-xl px-4' : 'w-[3.25rem] justify-center rounded-l-xl',
+            activo ? 'bg-white text-black' : 'text-white/60',
+          ]}
+        >
+          {b.id === 'cart' ? (
+            <span class="relative inline-flex">
+              <Icon name="ticket" class="size-[1.35rem]" stroke={2} />
+              <span class="absolute -right-2 -top-2 flex min-h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-white px-1 text-[10px] font-bold tabular-nums text-black shadow-sm">{items}</span>
+            </span>
+          ) : (
+            <Icon name={b.icono} class="size-[1.35rem]" stroke={2} />
+          )}
+          {abierto && <span class="text-sm font-semibold">{b.etiqueta}</span>}
+        </span>
+      )
+    })}
+  </nav>
+
+  {!abierto && (
+    <div class="absolute inset-0 overflow-hidden px-5 pb-40 pt-24 pr-14">
+      <div class="mx-auto w-full max-w-md">
+        {estante === 'cart' ? (
+          <div class="space-y-7">
+            <section class="space-y-3">
+              <p class={encabezadoSeccion}>Entradas</p>
+              <ul class="flex flex-col gap-3">
+                {lineasEntradas.map((l) => (
+                  <li class="flex items-center justify-between gap-4 rounded-2xl bg-white/[0.04] px-4 py-3.5">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06]"><Icon name="ticket" class="size-5 text-white/70" stroke={1.75} /></span>
+                      <p class="truncate text-[15px] font-semibold text-white">{l.cantidad} × {l.nombre}</p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                      <p class="text-[15px] font-bold tabular-nums text-white">{pesosExactos(l.sub)}</p>
+                      <span class="flex size-8 items-center justify-center rounded-full bg-white/[0.06] text-white/60"><Icon name="minus" class="size-4" /></span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section class="space-y-3">
+              <p class={encabezadoSeccion}>Consumos</p>
+              <ul class="flex flex-col gap-3">
+                {lineasConsumos.map((l) => (
+                  <li class="flex items-center justify-between gap-4 rounded-2xl bg-white/[0.04] px-4 py-3.5">
+                    <div class="flex min-w-0 items-center gap-3">
+                      <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06]"><Icon name="wine" class="size-5 text-white/70" stroke={1.75} /></span>
+                      <p class="truncate text-[15px] font-semibold text-white">{l.cantidad} × {l.nombre}</p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                      <p class="text-[15px] font-bold tabular-nums text-white">{pesosExactos(l.sub)}</p>
+                      <span class="flex size-8 items-center justify-center rounded-full bg-white/[0.06] text-white/60"><Icon name="minus" class="size-4" /></span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        ) : (
+          <div class="flex flex-col gap-6">
+            <div>
+              <p class={encabezadoSeccion}>{encabezado}</p>
+              <ul class="grid grid-cols-2 gap-3">
+                {productos.map((p) => (
+                  <li><ProductoTarjeta consumo={p} cantidad={estante === 'glass' ? (cantConsumos[p.id] ?? 0) : 0} /></li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )}
+
+  <!-- Barra de cobro -->
+  <div class="absolute inset-x-0 bottom-0 z-30 bg-[#0a0a0a] px-5 pb-4 pt-3.5">
+    <div class="mx-auto w-full max-w-md">
+      <FilaCobro items={items} total={total} etiqueta="Continuar al pago" />
+    </div>
+  </div>
+</div>

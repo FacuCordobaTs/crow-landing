@@ -1,0 +1,17 @@
+---
+import { qrSvg } from '../../../lib/qr'
+
+/** QR real y escaneable (se genera en el build). Codifica un token de ejemplo, como el `qrHash` de la app. */
+interface Props {
+  texto?: string
+  class?: string
+}
+
+const { texto = 'crow_7f3a9c21e5b84d06a1c9e0f2b7d4835c19a6e2f0', class: className } = Astro.props
+const { d, lado } = qrSvg(texto)
+---
+
+<svg viewBox={`0 0 ${lado} ${lado}`} class={className} shape-rendering="crispEdges" aria-hidden="true">
+  <rect width={lado} height={lado} fill="#fff" />
+  <path d={d} fill="#09090b" />
+</svg>

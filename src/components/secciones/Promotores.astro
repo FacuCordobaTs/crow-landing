@@ -1,0 +1,66 @@
+---
+import Icon from '../ui/Icon.astro'
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import Ventana from '../marcos/Ventana.astro'
+import PanelResumen from '../replicas/admin/PanelResumen.astro'
+import PromotorMovil from '../replicas/admin/PromotorMovil.astro'
+import type { NombreIcono } from '../ui/lucide'
+
+const puntos: { icono: NombreIcono; titulo: string; texto: string }[] = [
+  { icono: 'link', titulo: 'Un link de venta por promotor', texto: 'Lo comparte donde quiera: las compras que entran por ahí quedan a su nombre.' },
+  { icono: 'eye', titulo: 'Cada uno ve lo suyo', texto: 'Sus entradas vendidas y lo que recaudó, sin acceso al resto de tu evento.' },
+  { icono: 'users-round', titulo: 'Promotores generales', texto: 'Coordinan su propia cartera de promotores y ven sólo las ventas de la suya.' },
+  { icono: 'trending-up', titulo: 'Resultados en tiempo real', texto: 'En el panel ves quién vende cuánto, y en el reporte de cierre, el total por promotor.' },
+]
+---
+
+<section id="promotores" data-nav-dia class="tema-dia overflow-hidden py-24 sm:py-32">
+  <div class="contenedor grid items-center gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+    <div>
+      <div class="revelar">
+        <p class="antetitulo"><span class="rn">VII</span>Promotores</p>
+        <h2 class="titulo-lg mt-4">Cada promotor con su link. <em>Cada venta, a su nombre.</em></h2>
+        <p class="bajada mt-5 max-w-xl">Le das a cada promotor su propio link de venta. Todo lo que compre la gente desde ahí queda atribuido, y sabés quién vende cuánto mientras pasa.</p>
+      </div>
+
+      <ul class="mt-10 space-y-6">
+        {puntos.map((p, i) => (
+          <li class="revelar flex gap-4" style={`--retraso:${i * 70}ms`}>
+            <span class="rasgo-icono grid size-11 shrink-0 place-items-center rounded-2xl"><Icon name={p.icono} class="size-5" /></span>
+            <div>
+              <p class="text-[17px] font-semibold tracking-tight">{p.titulo}</p>
+              <p class="mt-1 text-[15.5px] leading-relaxed" style="color:var(--fg-2)">{p.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="revelar relative">
+      <div class="relative mx-auto hidden max-w-[720px] sm:block">
+        <div class="w-full overflow-hidden rounded-[14px] shadow-[0_2px_4px_rgb(30_24_10/.08),0_40px_80px_-30px_rgb(30_24_10/.5)]">
+          <Escala ancho={1040} alto={860} etiqueta="El resumen del evento en el panel: las ventas de cada promotor, con sus entradas y consumos">
+            <Ventana ancho={1040} alto={860} fade><PanelResumen /></Ventana>
+          </Escala>
+        </div>
+        <div class="aparece absolute bottom-[12%] left-[2%] z-10 flex items-center gap-2 whitespace-nowrap rounded-2xl bg-ink px-3.5 py-2.5 text-[13px] font-semibold text-ivory shadow-lg" style="--retraso:600ms">
+          <Icon name="link" class="size-4 text-gold" />Compró por el link de Carla
+        </div>
+        <div class="absolute bottom-0 -right-[4%] w-[26%] drop-shadow-[0_30px_50px_rgba(30,24,10,0.4)]">
+          <Escala ancho={412} alto={866} etiqueta="El espacio del promotor en su celular: sus ventas, su link de venta y las entradas que vendió">
+            <Telefono fondo="#000"><PromotorMovil /></Telefono>
+          </Escala>
+        </div>
+        <div class="pb-[22%]"></div>
+      </div>
+
+      <div class="mx-auto w-[min(72%,300px)] drop-shadow-[0_30px_50px_rgba(30,24,10,0.4)] sm:hidden">
+        <Escala ancho={412} alto={866} etiqueta="El espacio del promotor en su celular: sus ventas, su link de venta y las entradas que vendió">
+          <Telefono fondo="#000"><PromotorMovil /></Telefono>
+        </Escala>
+      </div>
+    </div>
+  </div>
+</section>
+

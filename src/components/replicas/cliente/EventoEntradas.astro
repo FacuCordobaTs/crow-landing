@@ -1,0 +1,127 @@
+---
+import Icon from '../../ui/Icon.astro'
+import Flyer from './Flyer.astro'
+import TicketFila from './TicketFila.astro'
+import FilaCobro from './FilaCobro.astro'
+import { ENTRADAS, EVENTO } from '../../../data/demo'
+
+/**
+ * Réplica de la selección de entradas en el diseño clásico (event-detail-page.tsx → `MinimalCover`
+ * con el cajón abierto): el flyer crece 1,5×, un velo negro al 48 %, la "isla" con el lugar y el
+ * cajón de 60 % de alto con las filas de entradas y el cobro. Fondo `#0a0a0a` sólido.
+ * Con `interactivo`, los "+" y "−" funcionan y el total se recalcula (la demo de la sección «La página»).
+ * Va dentro de <Telefono url="crow.ar/aurora"> (viewport de 390 × 704; el cajón mide 60 % = 422 px).
+ */
+interface Props {
+  interactivo?: boolean
+  cantidades?: Record<string, number>
+}
+
+const { interactivo = false, cantidades = { general: 2, vip: 1 } } = Astro.props
+const orden = ['general', 'vip', 'early']
+const tipos = orden.map((id) => ENTRADAS.find((t) => t.id === id)!)
+const items = tipos.reduce((s, t) => s + (cantidades[t.id] ?? 0), 0)
+const total = tipos.reduce((s, t) => s + (cantidades[t.id] ?? 0) * t.precio, 0)
+---
+
+<div class="app-cliente dark relative h-full w-full overflow-hidden bg-[#0a0a0a] text-white" data-entradas-demo={interactivo ? '' : undefined}>
+  <div class="absolute inset-x-5 top-8 mx-auto flex max-w-md origin-top scale-[1.5] items-center justify-center overflow-hidden rounded-[26px] bg-neutral-950">
+    <Flyer uid="entradas" class="block h-auto w-full" />
+  </div>
+
+  <div aria-hidden="true" class="absolute inset-0 z-10 bg-black opacity-[0.48]"></div>
+
+  <div class="absolute inset-x-0 top-4 z-30 flex justify-center px-5">
+    <div class="w-[256px] overflow-hidden rounded-full border border-white/[0.1] bg-[#0a0a0a] px-5 py-3 shadow-2xl shadow-black/70">
+      <div class="block w-full text-white">
+        <span class="flex min-w-0 items-center justify-center gap-2">
+          <Icon name="map-pin" class="size-4 shrink-0 text-white/70" />
+          <span class="truncate text-[14px] font-semibold">{EVENTO.lugar}</span>
+        </span>
+        <span class="mt-0.5 block text-center text-[11px] font-medium text-white/45">Ver ubicación</span>
+      </div>
+    </div>
+  </div>
+
+  <section
+    aria-label="Selección de entradas"
+    class="absolute inset-x-0 bottom-0 z-20 mx-auto flex h-[422px] w-full max-w-lg flex-col overflow-hidden rounded-t-[28px] bg-[#0a0a0a] px-5 pt-5 pb-4"
+    style="box-shadow:0 -28px 70px -30px rgba(0,0,0,0.9)"
+  >
+    <div aria-hidden="true" class="mx-auto mb-4 h-1 w-10 shrink-0 rounded-full bg-white/20"></div>
+    <header class="shrink-0">
+      <h2 class="text-[27.3px] font-bold tracking-[-0.02em] text-white">Elegí tus entradas</h2>
+    </header>
+    <div class="min-h-0 flex-1 overflow-hidden">
+      <div class="flex h-full min-h-0 flex-col pt-5">
+        <ul class="min-h-0 flex-1 space-y-3.5 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {tipos.map((t) => (
+            <TicketFila id={t.id} nombre={t.nombre} precio={t.precio} cantidad={cantidades[t.id] ?? 0} ingreso={t.ingreso} />
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="mt-4 shrink-0 border-t border-white/[0.07] pt-4">
+      <FilaCobro items={items} total={total} habilitado={items > 0} />
+    </div>
+  </section>
+</div>
+
+<script>
+  // Demo interactiva de la sección «La página»: suma y resta entradas y recalcula el total.
+  const miles = (n: number) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  const plata = (n: number) => `$ ${miles(n)},00`
+
+  document.querySelectorAll<HTMLElement>('[data-entradas-demo]').forEach((raiz) => {
+    const filas = [...raiz.querySelectorAll<HTMLElement>('.js-fila')]
+    const totalEl = raiz.querySelector<HTMLElement>('.js-total')
+    const itemsEl = raiz.querySelector<HTMLElement>('.js-items')
+    const continuar = raiz.querySelector<HTMLElement>('.js-continuar')
+
+    const pintar = () => {
+      let items = 0
+      let total = 0
+      for (const f of filas) {
+        const n = Number(f.dataset.cantidad)
+        const activa = n > 0
+        items += n
+        total += n * Number(f.dataset.precio)
+        f.querySelector('.js-tarjeta')?.classList.toggle('w-full', activa)
+        f.querySelector('.js-tarjeta')?.classList.toggle('bg-white/[0.08]', activa)
+        f.querySelector('.js-tarjeta')?.classList.toggle('w-[calc(100%-3.5rem)]', !activa)
+        f.querySelector('.js-tarjeta')?.classList.toggle('bg-white/[0.04]', !activa)
+        f.querySelector('.js-contador')?.classList.toggle('hidden', !activa)
+        f.querySelector('.js-menos')?.classList.toggle('hidden', !activa)
+        const cant = f.querySelector<HTMLElement>('.js-cant')
+        if (cant) cant.textContent = String(n)
+        const sub = f.querySelector<HTMLElement>('.js-subrayado')
+        if (sub) {
+          sub.style.transform = `scaleX(${activa ? 1 : 0})`
+          sub.style.opacity = activa ? '0.5' : '0'
+        }
+      }
+      if (itemsEl) itemsEl.textContent = `${items} ${items === 1 ? 'ítem' : 'ítems'}`
+      if (totalEl) totalEl.textContent = plata(total)
+      continuar?.classList.toggle('bg-white', items > 0)
+      continuar?.classList.toggle('text-black', items > 0)
+      continuar?.classList.toggle('bg-white/15', items === 0)
+      continuar?.classList.toggle('text-white/40', items === 0)
+    }
+
+    for (const f of filas) {
+      const mas = f.querySelector<HTMLElement>('.js-mas')
+      const menos = f.querySelector<HTMLElement>('.js-menos')
+      mas?.classList.add('cursor-pointer')
+      menos?.classList.add('cursor-pointer')
+      mas?.addEventListener('click', () => {
+        f.dataset.cantidad = String(Math.min(99, Number(f.dataset.cantidad) + 1))
+        pintar()
+      })
+      menos?.addEventListener('click', () => {
+        f.dataset.cantidad = String(Math.max(0, Number(f.dataset.cantidad) - 1))
+        pintar()
+      })
+    }
+    pintar()
+  })
+</script>

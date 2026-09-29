@@ -1,0 +1,145 @@
+---
+import Icon from '../ui/Icon.astro'
+import Rasgo from '../ui/Rasgo.astro'
+import Escala from '../marcos/Escala.astro'
+import Ventana from '../marcos/Ventana.astro'
+import PanelResumen from '../replicas/admin/PanelResumen.astro'
+import PanelEntradas from '../replicas/admin/PanelEntradas.astro'
+import PanelBarra from '../replicas/admin/PanelBarra.astro'
+import PanelEquipo from '../replicas/admin/PanelEquipo.astro'
+import PanelEnVivo from '../replicas/admin/PanelEnVivo.astro'
+import type { NombreIcono } from '../ui/lucide'
+
+const pestanas: { clave: string; nombre: string; icono: NombreIcono; texto: string; etiqueta: string }[] = [
+  { clave: 'resumen', nombre: 'Resumen', icono: 'layout-dashboard', texto: 'Cuántas entradas vendiste, cuánto recaudaste, cómo viene cada promotor y cuántas te faltan para cubrir tus costos.', etiqueta: 'Resumen del evento: entradas vendidas, recaudado, ventas por promotor y proyección contra el punto de equilibrio' },
+  { clave: 'entradas', nombre: 'Entradas', icono: 'ticket', texto: 'Tus tipos de entrada con su cupo y su horario de ingreso, y la lista de asistentes con el origen de cada venta: web, promotor o venta directa.', etiqueta: 'Entradas: los tipos con su cupo y la lista de asistentes con su estado y su origen' },
+  { clave: 'barra', nombre: 'Barra', icono: 'wine', texto: 'Tus barras, el menú con el precio de este evento y el stock: Crow te dice para cuántos tragos alcanza lo que tenés.', etiqueta: 'Barra: las barras del evento, el menú con precios del evento y el stock de insumos' },
+  { clave: 'equipo', nombre: 'Equipo', icono: 'users', texto: 'Bartenders, seguridad y promotores en un solo lugar: los sumás con un link o un QR y asignás cada bartender a su barra.', etiqueta: 'Equipo: personas agrupadas por rol, con su barra asignada y el link de venta de cada promotor' },
+  { clave: 'envivo', nombre: 'En vivo', icono: 'radio', texto: 'Cuando arranca el evento, el panel se vuelve una pantalla de lectura: lo recaudado, la gente adentro, la barra, el stock crítico y las últimas ventas.', etiqueta: 'Panel en vivo: lo recaudado, la gente adentro, las ventas de barra, el stock crítico y la última actividad' },
+]
+
+const rasgos: { icono: NombreIcono; titulo: string; texto: string }[] = [
+  { icono: 'layers', titulo: 'Operás como quieras', texto: 'Sólo entradas, entradas y consumos, u operación completa con stock. Cada evento elige su modo.' },
+  { icono: 'copy', titulo: 'Duplicá tu evento', texto: 'Clonás tipos de entrada, menú, barras y equipo para armar el próximo sin empezar de cero.' },
+  { icono: 'sliders-horizontal', titulo: 'Precios por evento', texto: 'Ajustás el precio de cada trago para este evento sin tocar tu catálogo.' },
+  { icono: 'user-check', titulo: 'Cada rol ve lo suyo', texto: 'Administración, encargados, bartenders, seguridad y promotores, cada uno con su pantalla.' },
+  { icono: 'printer', titulo: 'App para Windows', texto: 'Con la app de Crow, recibos y resúmenes salen en tu impresora térmica.' },
+  { icono: 'globe', titulo: 'Desde cualquier lugar', texto: 'El panel es web: lo abrís desde la computadora, la tablet o el celular.' },
+]
+---
+
+<section id="panel" class="tema-noche relative py-24 sm:py-32">
+  <div class="contenedor">
+    <div class="revelar mx-auto max-w-3xl text-center">
+      <p class="antetitulo"><span class="rn">VI</span>Panel</p>
+      <h2 class="titulo-lg mt-4">Tu evento, <em>en una sola pantalla.</em></h2>
+      <p class="bajada mx-auto mt-5 max-w-2xl">De la venta anticipada a la noche en vivo, el panel cambia con tu evento: primero para preparar, después para operar y al final para leer el resultado.</p>
+    </div>
+
+    <div class="revelar mt-12">
+      <div class="mx-auto grid max-w-sm grid-cols-2 gap-1 rounded-[26px] p-1.5 sm:flex sm:w-fit sm:max-w-full sm:rounded-full" style="background:var(--panel);box-shadow:0 0 0 1px var(--panel-borde)" role="tablist" aria-label="Pantallas del panel">
+        {pestanas.map((p, i) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${p.clave}`}
+            aria-controls={`vista-${p.clave}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            class="pestana"
+            data-pestana={p.clave}
+          >
+            <Icon name={p.icono} class="size-[17px]" />{p.nombre}
+          </button>
+        ))}
+      </div>
+
+      {pestanas.map((p, i) => (
+        <div
+          id={`vista-${p.clave}`}
+          role="tabpanel"
+          aria-labelledby={`tab-${p.clave}`}
+          class:list={['vista-panel mt-8', i !== 0 && 'hidden']}
+          data-vista={p.clave}
+        >
+          <p class="texto mx-auto max-w-2xl text-center">{p.texto}</p>
+          <div class="relative mt-8">
+            <div class="-mx-5 overflow-x-auto px-5 pb-4 sin-barra sm:-mx-8 sm:px-8 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+              <div class="sombra-ventana mx-auto min-w-[820px] max-w-[1080px] overflow-hidden rounded-[16px] lg:min-w-0">
+                <Escala ancho={1280} alto={960} etiqueta={p.etiqueta}>
+                  <Ventana ancho={1280} alto={960} fade>
+                    {p.clave === 'resumen' && <PanelResumen />}
+                    {p.clave === 'entradas' && <PanelEntradas />}
+                    {p.clave === 'barra' && <PanelBarra />}
+                    {p.clave === 'equipo' && <PanelEquipo />}
+                    {p.clave === 'envivo' && <PanelEnVivo />}
+                  </Ventana>
+                </Escala>
+              </div>
+            </div>
+            <p class="mt-2 text-center text-[13px] lg:hidden" style="color:var(--fg-3)">Deslizá para ver la pantalla completa →</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <ul class="mt-24 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {rasgos.map((r, i) => <Rasgo icono={r.icono} titulo={r.titulo} texto={r.texto} retraso={(i % 3) * 70} />)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .pestana {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--fg-2);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+  }
+  @media (max-width: 639px) {
+    .pestana { padding: 0 12px; font-size: 14.5px; }
+  }
+  .pestana:hover { color: var(--fg); }
+  .pestana[aria-selected='true'] { background: var(--color-ivory); color: #101012; }
+  .sombra-ventana {
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / .4),
+      0 40px 80px -30px rgb(0 0 0 / .8),
+      0 60px 120px -50px rgb(194 168 124 / .2);
+  }
+</style>
+
+<script>
+  const pestanas = [...document.querySelectorAll<HTMLButtonElement>('#panel .pestana')]
+  const vistas = [...document.querySelectorAll<HTMLElement>('#panel .vista-panel')]
+
+  function elegir(boton: HTMLButtonElement, foco = false) {
+    pestanas.forEach((p) => {
+      const activa = p === boton
+      p.setAttribute('aria-selected', String(activa))
+      p.tabIndex = activa ? 0 : -1
+    })
+    vistas.forEach((v) => v.classList.toggle('hidden', v.dataset.vista !== boton.dataset.pestana))
+    if (foco) boton.focus()
+  }
+
+  pestanas.forEach((p, i) => {
+    p.addEventListener('click', () => elegir(p))
+    p.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+      e.preventDefault()
+      const siguiente = pestanas[(i + (e.key === 'ArrowRight' ? 1 : -1) + pestanas.length) % pestanas.length]
+      elegir(siguiente, true)
+    })
+  })
+</script>

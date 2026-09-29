@@ -1,0 +1,64 @@
+---
+import Icon from '../ui/Icon.astro'
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import EventoPortada from '../replicas/cliente/EventoPortada.astro'
+import type { NombreIcono } from '../ui/lucide'
+import { enlaceWhatsapp } from '../../data/oferta'
+
+/**
+ * No hay lista de precios: la propuesta se arma a medida de cada productora y de cada evento
+ * (ver data/oferta.ts). Por eso los pasos no prometen plazos ni montos.
+ */
+const pasos: { icono: NombreIcono; titulo: string; texto: string }[] = [
+  { icono: 'message-circle', titulo: 'Nos escribís por WhatsApp', texto: 'Contanos qué evento tenés y cómo lo resolvés hoy: sólo entradas, entradas y barra, o toda la noche.' },
+  { icono: 'handshake', titulo: 'Armamos la propuesta a tu medida', texto: 'No hay un precio de lista: definimos con vos lo que necesitás para tu productora y tu evento.' },
+  { icono: 'rocket', titulo: 'Publicás tu primer evento', texto: 'Cargás el flyer, las entradas y a tu equipo, compartís el link y empezás a vender.' },
+]
+---
+
+<section id="empezar" data-nav-dia class="tema-dia overflow-hidden py-24 sm:py-32">
+  <div class="contenedor grid items-center gap-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div>
+      <div class="revelar">
+        <p class="antetitulo"><span class="rn">IX</span>Cómo empezar</p>
+        <h2 class="titulo-lg mt-4">Contanos tu noche. <em>Nosotros armamos el resto.</em></h2>
+        <p class="bajada mt-5 max-w-xl">No hace falta cambiar todo de golpe. Podés arrancar sólo con la venta de entradas y sumar la puerta, la barra y los promotores cuando tu equipo esté listo.</p>
+      </div>
+
+      <ol class="mt-10 space-y-4">
+        {pasos.map((p, i) => (
+          <li class="revelar tarjeta flex gap-5 p-6" style={`--retraso:${i * 80}ms`}>
+            <span class="rasgo-icono relative grid size-12 shrink-0 place-items-center rounded-2xl">
+              <Icon name={p.icono} class="size-5" />
+              <span class="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-ink text-[12px] font-bold text-ivory">{i + 1}</span>
+            </span>
+            <div>
+              <p class="text-[18px] font-semibold tracking-tight">{p.titulo}</p>
+              <p class="mt-1 text-[15.5px] leading-relaxed" style="color:var(--fg-2)">{p.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <div class="revelar mt-8 flex flex-col gap-5 rounded-[24px] bg-ink p-6 text-ivory sm:flex-row sm:items-center sm:p-7">
+        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-ivory text-ink"><Icon name="message-circle" class="size-6" /></span>
+        <p class="min-w-0 flex-1 text-[16px] leading-relaxed text-ivory/80">
+          <b class="font-semibold text-ivory">Escribinos y te contestamos una persona,</b> no un formulario. Si tenés un evento cerca, contanos la fecha.
+        </p>
+        <a href={enlaceWhatsapp('Hola! Tengo un evento y quiero que me armen la propuesta en Crow.')} target="_blank" rel="noopener" class="boton boton-marfil shrink-0">Hablemos</a>
+      </div>
+    </div>
+
+    <div class="revelar mx-auto w-[min(78%,320px)]" style="--retraso:120ms">
+      <div class="halo drop-shadow-[0_34px_50px_rgba(30,24,10,0.35)]">
+        <Escala ancho={412} alto={866} etiqueta="La página de un evento recién publicado, lista para compartir el link">
+          <Telefono url="crow.ar/aurora" fondo="#0a0a0a">
+            <EventoPortada />
+          </Telefono>
+        </Escala>
+      </div>
+    </div>
+  </div>
+</section>
+

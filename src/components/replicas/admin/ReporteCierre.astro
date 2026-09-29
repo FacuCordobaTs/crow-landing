@@ -1,0 +1,196 @@
+---
+import { CIERRE, EVENTO, PRODUCTORA } from '../../../data/demo'
+import { entero, pesosApp } from '../../../data/oferta'
+
+/**
+ * Réplica del reporte de cierre (admin/src/components/events/event-closed-report.tsx), el que se
+ * comparte por link (`admin.crow.ar/r/:id`, admin/src/pages/ReportPage.tsx): resultado neto contra
+ * proyectado, la liquidación, ingresos por origen y por método, cajas por puesto, ventas por hora,
+ * lo más vendido, la barra que más rindió y las ventas por promotor. Lee la liquidación congelada al
+ * cerrar: no se recalcula contra precios de hoy.
+ * `parte`: `arriba` (encabezado, neto, liquidación, ingresos, cajas) o `abajo` (horas, ranking, promotores).
+ * Única diferencia de maquetación con la app: en «qué barra rindió más» la insignia «la que más rindió»
+ * va debajo del nombre; en la app, a este ancho de columna, se encima con la cantidad de ventas.
+ */
+interface Props {
+  parte?: 'arriba' | 'abajo'
+}
+
+const { parte = 'arriba' } = Astro.props
+const dinero = pesosApp
+const max = Math.max(...CIERRE.porHora, 1)
+const tit = 'mb-4 text-[13px] uppercase tracking-[0.12em] text-white/30'
+const fila = 'flex items-center justify-between'
+---
+
+<div class="space-y-10">
+  {parte === 'arriba' && (
+    <>
+      <header class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0">
+          <p class="text-[12px] uppercase tracking-[0.2em] text-white/30">{PRODUCTORA.nombre}</p>
+          <h1 class="mt-1 text-4xl font-extrabold tracking-tight text-white">{EVENTO.nombre}</h1>
+          <p class="mt-2 text-[15px] text-white/45">{EVENTO.fechaEncabezado} · {EVENTO.lugar} · Cerrado <span class="text-white/30">el 25 de octubre de 2026</span></p>
+        </div>
+      </header>
+
+      <div class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
+        <div class="bg-black/40 px-5 py-7 text-center">
+          <p class="text-[12px] uppercase tracking-[0.12em] text-white/30">resultado neto</p>
+          <p class="mt-2 text-5xl font-bold tabular-nums text-emerald-300">{dinero(CIERRE.netoReal)}</p>
+        </div>
+        <div class="bg-black/40 px-5 py-7 text-center">
+          <p class="text-[12px] uppercase tracking-[0.12em] text-white/30">proyectado</p>
+          <p class="mt-2 text-5xl font-bold tabular-nums text-white/45">{dinero(CIERRE.netoProyectado)}</p>
+        </div>
+      </div>
+
+      <dl class="space-y-2.5 text-[15px]">
+        <div class={fila}><dt class="text-white/45">Entradas</dt><dd class="tabular-nums text-white/40">{dinero(CIERRE.entradas)}</dd></div>
+        <div class={fila}><dt class="text-white/45">Barra</dt><dd class="tabular-nums text-white/40">{dinero(CIERRE.barra)}</dd></div>
+        <div class="border-t border-white/[0.06] pt-2.5"><div class={fila}><dt class="font-semibold text-white/80">Ingresos totales</dt><dd class="text-[17px] font-bold tabular-nums text-white">{dinero(CIERRE.bruto)}</dd></div></div>
+        <div class={fila}><dt class="text-white/45">Gastos operativos</dt><dd class="tabular-nums text-white/40">− {dinero(CIERRE.gastosOperativos)}</dd></div>
+        <div class={fila}><dt class="text-white/45">Mercadería consumida</dt><dd class="tabular-nums text-white/40">− {dinero(CIERRE.mercaderia)}</dd></div>
+        <div class="border-t border-white/[0.08] pt-2.5"><div class={fila}><dt class="font-semibold text-white/80">Resultado neto</dt><dd class="text-[17px] font-bold tabular-nums text-white">{dinero(CIERRE.netoReal)}</dd></div></div>
+      </dl>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4">
+          <p class="text-[12px] uppercase tracking-[0.12em] text-white/30">ingresos por origen</p>
+          <div class="mt-3 space-y-2 text-[14px]">
+            <div class={fila}><span class="text-white/50">Entradas</span><span class="tabular-nums text-white/80">{dinero(CIERRE.origen.entradas)}</span></div>
+            <div class={fila}><span class="text-white/50">Tragos</span><span class="tabular-nums text-white/80">{dinero(CIERRE.origen.tragos)}</span></div>
+            <div class={fila}><span class="text-white/50">Saldo cargado</span><span class="tabular-nums text-white/80">{dinero(CIERRE.origen.saldo)}</span></div>
+            <div class="flex items-center justify-between border-t border-white/[0.06] pt-2"><span class="font-semibold text-white/80">Total</span><span class="text-[15px] font-bold tabular-nums text-white">{dinero(CIERRE.origen.total)}</span></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-4">
+          <p class="text-[12px] uppercase tracking-[0.12em] text-white/30">ingresos por método</p>
+          <div class="mt-3 space-y-2 text-[14px]">
+            {CIERRE.metodos.map((m) => (
+              <div class={fila}><span class="text-white/50">{m.nombre}</span><span class="tabular-nums text-white/80">{dinero(m.monto)}</span></div>
+            ))}
+            <div class="flex items-center justify-between border-t border-white/[0.06] pt-2"><span class="text-white/35">Saldo · consumos con saldo</span><span class="tabular-nums text-white/40">{dinero(CIERRE.saldoConsumos)}</span></div>
+            <div class="flex items-center justify-between border-t border-white/[0.06] pt-2"><span class="font-semibold text-white/80">Total entrado</span><span class="text-[15px] font-bold tabular-nums text-white">{dinero(CIERRE.bruto)}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div class="rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+          <p class="text-[12px] uppercase tracking-[0.1em] text-white/30">sobrante en stock</p>
+          <p class="mt-1 text-[18px] font-semibold tabular-nums text-white">{dinero(CIERRE.sobrante)}</p>
+          <p class="text-[12px] text-white/35">viaja valuado al próximo evento</p>
+        </div>
+        <div class="rounded-xl border border-white/[0.07] bg-white/[0.02] px-4 py-3">
+          <p class="text-[12px] uppercase tracking-[0.1em] text-white/30">merma</p>
+          <p class="mt-1 text-[18px] font-semibold tabular-nums text-white">{dinero(CIERRE.merma)}</p>
+          <p class="text-[12px] text-white/35">diferencia estimado − contado</p>
+        </div>
+        <div class="rounded-xl border border-amber-200/25 bg-amber-200/[0.05] px-4 py-3">
+          <p class="text-[12px] uppercase tracking-[0.1em] text-amber-200/60">pendiente de entrega</p>
+          <p class="mt-1 text-[18px] font-semibold tabular-nums text-amber-200">{dinero(CIERRE.pendiente.monto)}</p>
+          <p class="text-[12px] text-white/35">{CIERRE.pendiente.cantidad} tragos que nadie retiró</p>
+        </div>
+      </div>
+
+      <div>
+        <h2 class={tit}>cajas por puesto · contado vs esperado</h2>
+        <div class="overflow-hidden rounded-2xl border border-white/[0.07]">
+          <table class="w-full text-[14px]">
+            <thead>
+              <tr class="border-b border-white/[0.07] text-left text-[12px] uppercase tracking-[0.08em] text-white/30">
+                <th class="px-4 py-3 font-medium">puesto</th>
+                <th class="px-4 py-3 text-right font-medium">esperado (efectivo)</th>
+                <th class="px-4 py-3 text-right font-medium">contado</th>
+                <th class="px-4 py-3 text-right font-medium">diferencia</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/[0.05]">
+              {CIERRE.cajas.map((c) => {
+                const dif = c.contado - c.esperado
+                return (
+                  <tr>
+                    <td class="px-4 py-3 text-white/80">{c.puesto}</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-white/60">{dinero(c.esperado)}</td>
+                    <td class="px-4 py-3 text-right tabular-nums text-white">{dinero(c.contado)}</td>
+                    <td class:list={['px-4 py-3 text-right font-medium tabular-nums', dif === 0 ? 'text-emerald-300' : dif > 0 ? 'text-amber-200' : 'text-red-300']}>
+                      {dif === 0 ? 'Cuadra' : `${dif > 0 ? '+' : ''}${dinero(dif)}`}
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </>
+  )}
+
+  {parte === 'abajo' && (
+    <>
+      <div>
+        <h2 class={tit}>ventas por hora</h2>
+        <div class="flex h-44 items-end gap-[3px] rounded-2xl border border-white/[0.07] bg-white/[0.02] px-4 pt-4">
+          {CIERRE.porHora.map((v) => {
+            const alto = v > 0 ? Math.max(3, Math.round((v / max) * 100)) : 0
+            return (
+              <div class="relative flex h-full flex-1 items-end">
+                <div class:list={['w-full rounded-t-[3px]', alto > 0 ? 'bg-emerald-300/60' : 'bg-white/[0.04]']} style={`height:${alto > 0 ? alto + '%' : '2px'}`}></div>
+              </div>
+            )
+          })}
+        </div>
+        <div class="mt-2 flex justify-between text-[11px] text-white/25"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>
+      </div>
+
+      <div class="grid gap-6 grid-cols-2">
+        <div>
+          <h2 class={tit}>lo que más se vendió</h2>
+          <ol class="space-y-1.5">
+            {CIERRE.top.map((p, i) => (
+              <li class="flex items-center justify-between gap-x-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-2.5 text-[14px]">
+                <span class="flex min-w-0 items-center gap-3"><span class="w-5 shrink-0 text-[12px] tabular-nums text-white/30">{i + 1}</span><span class="truncate text-white/80">{p.nombre}</span></span>
+                <span class="shrink-0 tabular-nums text-white/45">{entero(p.unidades)}u</span>
+                <span class="w-24 shrink-0 text-right tabular-nums text-white/70">{dinero(p.monto)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div>
+          <h2 class={tit}>qué barra rindió más</h2>
+          <ol class="space-y-1.5">
+            {CIERRE.barras.map((b, i) => (
+              <li class:list={['flex items-center justify-between gap-x-3 rounded-xl border px-4 py-2.5 text-[14px]', i === 0 ? 'border-emerald-200/30 bg-emerald-200/[0.06]' : 'border-white/[0.06] bg-white/[0.02]']}>
+                <span class="flex min-w-0 items-center gap-3">
+                  <span class="w-5 shrink-0 text-[12px] tabular-nums text-white/30">{i + 1}</span>
+                  <span class="min-w-0">
+                    <span class="block truncate text-white/80">{b.nombre}</span>
+                    {i === 0 && <span class="mt-0.5 inline-block rounded-full bg-emerald-200/15 px-2 py-0.5 text-[11px] text-emerald-200/90">la que más rindió</span>}
+                  </span>
+                </span>
+                <span class="shrink-0 tabular-nums text-white/40">{b.ventas} ventas</span>
+                <span class="w-24 shrink-0 text-right tabular-nums text-white/70">{dinero(b.monto)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-[13px] lowercase text-white/45">ventas por promotor</h3>
+        <div class="space-y-1.5">
+          {CIERRE.promotores.map((p) => (
+            <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-white/[0.06] bg-white/[0.02] px-4 py-3">
+              <div class="min-w-0">
+                <p class="truncate text-[15px] font-medium text-foreground">{p.nombre}</p>
+                <p class="text-[12px] text-white/40">{entero(p.entradas)} entradas · {entero(p.consumos)} consumos</p>
+              </div>
+              <p class="shrink-0 text-[15px] font-semibold tabular-nums text-foreground">{dinero(p.monto)}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  )}
+</div>

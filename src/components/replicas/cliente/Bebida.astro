@@ -1,0 +1,212 @@
+---
+import { crearUid } from '../../../lib/uid'
+
+/**
+ * Ilustración de cada consumo: arte original en SVG (200 × 250, 4:5) que ocupa el lugar de la foto
+ * de producto que sube la productora (`product.imageUrl`). La tarjeta le pone encima el degradé
+ * oscuro y el nombre/precio, igual que la app.
+ */
+type Arte = 'fernet' | 'gin' | 'aperol' | 'cranberry' | 'cerveza' | 'botella-fernet' | 'botella-gin' | 'champagne' | 'botella-vodka'
+
+interface Props {
+  arte: Arte
+  uid?: string
+  class?: string
+}
+
+const { arte, uid: base = 'bb', class: className } = Astro.props
+const uid = crearUid(base)
+
+const fondos: Record<Arte, [string, string]> = {
+  fernet: ['#6a4a30', '#140d09'],
+  gin: ['#2f6067', '#0b1719'],
+  aperol: ['#93441b', '#180b06'],
+  cranberry: ['#7b3142', '#150a0e'],
+  cerveza: ['#7a5a1c', '#150f06'],
+  'botella-fernet': ['#2c4a3a', '#0a120e'],
+  'botella-gin': ['#28577e', '#09131c'],
+  champagne: ['#5a5236', '#12100a'],
+  'botella-vodka': ['#4a5a68', '#0c1014'],
+}
+const [claro, oscuro] = fondos[arte]
+const esBotella = arte.startsWith('botella') || arte === 'champagne'
+---
+
+<svg viewBox="0 0 200 250" class={className} xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id={`${uid}-fondo`} cx=".5" cy=".42" r=".75">
+      <stop offset="0" stop-color={claro} />
+      <stop offset="1" stop-color={oscuro} />
+    </radialGradient>
+    <linearGradient id={`${uid}-cola`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1a0c" />
+      <stop offset="1" stop-color="#180a04" />
+    </linearGradient>
+    <linearGradient id={`${uid}-espuma`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1dfba" />
+      <stop offset="1" stop-color="#c8a674" />
+    </linearGradient>
+    <linearGradient id={`${uid}-gin`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dff3f2" stop-opacity=".5" />
+      <stop offset="1" stop-color="#9fd0d3" stop-opacity=".32" />
+    </linearGradient>
+    <linearGradient id={`${uid}-naranja`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff9a2a" />
+      <stop offset="1" stop-color="#ff4d05" />
+    </linearGradient>
+    <linearGradient id={`${uid}-rojo`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ee2a64" />
+      <stop offset="1" stop-color="#8c0f36" />
+    </linearGradient>
+    <linearGradient id={`${uid}-vidrio-verde`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0a1a12" />
+      <stop offset=".35" stop-color="#1f4b37" />
+      <stop offset=".6" stop-color="#0d2a1d" />
+      <stop offset="1" stop-color="#050d09" />
+    </linearGradient>
+    <linearGradient id={`${uid}-vidrio-azul`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d2a42" />
+      <stop offset=".4" stop-color="#3f86b8" />
+      <stop offset=".65" stop-color="#1b4a70" />
+      <stop offset="1" stop-color="#0a2236" />
+    </linearGradient>
+    <linearGradient id={`${uid}-vidrio-champagne`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#06140d" />
+      <stop offset=".4" stop-color="#1b5a3c" />
+      <stop offset=".62" stop-color="#0b2e1e" />
+      <stop offset="1" stop-color="#040c08" />
+    </linearGradient>
+    <linearGradient id={`${uid}-oro`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#a98232" />
+      <stop offset=".45" stop-color="#f3d78a" />
+      <stop offset="1" stop-color="#9a7428" />
+    </linearGradient>
+    <linearGradient id={`${uid}-vidrio-vodka`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8899a8" stop-opacity=".55" />
+      <stop offset=".4" stop-color="#eef4f8" stop-opacity=".8" />
+      <stop offset="1" stop-color="#7f909f" stop-opacity=".5" />
+    </linearGradient>
+  </defs>
+
+  <rect width="200" height="250" fill={`url(#${uid}-fondo)`} />
+  <ellipse cx="100" cy="222" rx={esBotella ? 46 : 52} ry="7" fill="#000" fill-opacity=".38" />
+
+  {(arte === 'fernet') && (
+    <g>
+      <path d="M68 66L132 66L126 204Q125.4 210 119 210L81 210Q74.6 210 74 204Z" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".38" />
+      <path d="M70.6 90L129.4 90L124 202Q123.6 206 119 206L81 206Q76.4 206 76 202Z" fill={`url(#${uid}-cola)`} />
+      <path d="M69 90L131 90L131.6 74Q123 62 113 67Q101 57 88 66Q77 61 68.4 74Z" fill={`url(#${uid}-espuma)`} />
+      <g fill="#fff" fill-opacity=".14" stroke="#fff" stroke-opacity=".38">
+        <rect x="79" y="106" width="23" height="23" rx="4" transform="rotate(12 90 117)" />
+        <rect x="102" y="124" width="23" height="23" rx="4" transform="rotate(-10 113 135)" />
+        <rect x="83" y="150" width="22" height="22" rx="4" transform="rotate(8 94 161)" />
+        <rect x="101" y="171" width="20" height="20" rx="4" transform="rotate(-14 111 181)" />
+      </g>
+      <path d="M79 96L83 200" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+
+  {(arte === 'gin') && (
+    <g>
+      <path d="M68 66L132 66L126 204Q125.4 210 119 210L81 210Q74.6 210 74 204Z" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".4" />
+      <path d="M70.6 82L129.4 82L124 202Q123.6 206 119 206L81 206Q76.4 206 76 202Z" fill={`url(#${uid}-gin)`} />
+      <g fill="#fff" fill-opacity=".16" stroke="#fff" stroke-opacity=".42">
+        <rect x="80" y="100" width="22" height="22" rx="4" transform="rotate(10 91 111)" />
+        <rect x="102" y="118" width="23" height="23" rx="4" transform="rotate(-9 113 129)" />
+        <rect x="84" y="144" width="22" height="22" rx="4" transform="rotate(14 95 155)" />
+        <rect x="103" y="165" width="20" height="20" rx="4" transform="rotate(-12 113 175)" />
+      </g>
+      <g fill="#fff" fill-opacity=".55">
+        <circle cx="92" cy="92" r="1.6" /><circle cx="108" cy="104" r="1.2" /><circle cx="96" cy="140" r="1.4" /><circle cx="116" cy="152" r="1.2" /><circle cx="90" cy="176" r="1.5" /><circle cx="110" cy="190" r="1.3" />
+      </g>
+      <g transform="translate(131 70)">
+        <circle r="18" fill="#7fb832" /><circle r="15" fill="#d3ee7a" />
+        <g stroke="#f5ffd0" stroke-width="1.2" stroke-opacity=".9"><path d="M0 -15V15" /><path d="M-13 -7.5L13 7.5" /><path d="M-13 7.5L13 -7.5" /></g>
+      </g>
+      <path d="M79 90L83 200" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+
+  {(arte === 'aperol') && (
+    <g>
+      <path d="M68 66L132 66L126 204Q125.4 210 119 210L81 210Q74.6 210 74 204Z" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".4" />
+      <path d="M70.6 84L129.4 84L124 202Q123.6 206 119 206L81 206Q76.4 206 76 202Z" fill={`url(#${uid}-naranja)`} fill-opacity=".92" />
+      <g fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".42">
+        <rect x="80" y="102" width="22" height="22" rx="4" transform="rotate(10 91 113)" />
+        <rect x="102" y="122" width="23" height="23" rx="4" transform="rotate(-9 113 133)" />
+        <rect x="84" y="148" width="22" height="22" rx="4" transform="rotate(14 95 159)" />
+      </g>
+      <g fill="#fff" fill-opacity=".5"><circle cx="93" cy="96" r="1.6" /><circle cx="112" cy="110" r="1.3" /><circle cx="98" cy="180" r="1.4" /></g>
+      <g transform="translate(130 68)">
+        <circle r="20" fill="#ff8a1a" /><circle r="16.5" fill="#ffc46b" />
+        <g stroke="#fff0c9" stroke-width="1.3" stroke-opacity=".9"><path d="M0 -16.5V16.5" /><path d="M-14.3 -8.2L14.3 8.2" /><path d="M-14.3 8.2L14.3 -8.2" /></g>
+      </g>
+      <path d="M79 92L83 200" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+
+  {(arte === 'cranberry') && (
+    <g>
+      <path d="M68 66L132 66L126 204Q125.4 210 119 210L81 210Q74.6 210 74 204Z" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".4" />
+      <path d="M70.6 84L129.4 84L124 202Q123.6 206 119 206L81 206Q76.4 206 76 202Z" fill={`url(#${uid}-rojo)`} fill-opacity=".94" />
+      <g fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".4">
+        <rect x="80" y="102" width="22" height="22" rx="4" transform="rotate(10 91 113)" />
+        <rect x="103" y="124" width="22" height="22" rx="4" transform="rotate(-9 114 135)" />
+        <rect x="84" y="150" width="21" height="21" rx="4" transform="rotate(14 94 160)" />
+      </g>
+      <g transform="translate(128 70)">
+        <circle r="20" fill="#ff8a1a" /><circle r="16.5" fill="#ffc46b" />
+        <g stroke="#fff0c9" stroke-width="1.3" stroke-opacity=".9"><path d="M0 -16.5V16.5" /><path d="M-14.3 -8.2L14.3 8.2" /><path d="M-14.3 8.2L14.3 -8.2" /></g>
+      </g>
+      <g transform="translate(78 62)">
+        <path d="M0 0C-2 -14 6 -22 16 -26" stroke="#5a3a1a" stroke-width="2" fill="none" stroke-linecap="round" />
+        <circle cy="4" r="9" fill="#c8102e" /><circle cx="-3" cy="1" r="2.6" fill="#fff" fill-opacity=".55" />
+      </g>
+      <path d="M79 92L83 200" stroke="#fff" stroke-opacity=".25" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+
+  {(arte === 'botella-fernet') && (
+    <g>
+      <path d="M92 52H108V92C108 100 130 106 130 126V204Q130 214 120 214H80Q70 214 70 204V126C70 106 92 100 92 92Z" fill={`url(#${uid}-vidrio-verde)`} stroke="#fff" stroke-opacity=".18" />
+      <rect x="90.5" y="42" width="19" height="13" rx="2.5" fill="#d9b25c" /><rect x="90.5" y="49" width="19" height="2" fill="#a9832f" />
+      <rect x="73" y="140" width="54" height="52" rx="3" fill="#efe2c5" />
+      <rect x="80" y="150" width="40" height="5" rx="1" fill="#2b1a0e" /><rect x="86" y="160" width="28" height="3" rx="1" fill="#5c4630" /><circle cx="100" cy="176" r="6.5" fill="none" stroke="#2b1a0e" stroke-width="1.6" /><rect x="88" y="185" width="24" height="2.4" rx="1" fill="#5c4630" />
+      <path d="M77 130V206" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+
+  {(arte === 'botella-gin') && (
+    <g>
+      <path d="M92 52H108V96C108 106 128 108 128 128V204Q128 214 118 214H82Q72 214 72 204V128C72 108 92 106 92 96Z" fill={`url(#${uid}-vidrio-azul)`} stroke="#fff" stroke-opacity=".22" />
+      <rect x="90.5" y="42" width="19" height="13" rx="2.5" fill="#c9ced4" /><rect x="90.5" y="49" width="19" height="2" fill="#8f969e" />
+      <rect x="76" y="146" width="48" height="44" rx="3" fill="#f3f7fa" />
+      <rect x="76" y="146" width="48" height="8" fill="#1b4a70" />
+      <rect x="84" y="160" width="32" height="4" rx="1" fill="#1b4a70" /><rect x="88" y="168" width="24" height="2.6" rx="1" fill="#7c93a6" /><rect x="90" y="176" width="20" height="2.6" rx="1" fill="#7c93a6" />
+      <path d="M80 132V206" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+
+  {(arte === 'champagne') && (
+    <g>
+      <path d="M93 48H107V100C107 112 130 116 130 138V204Q130 214 120 214H80Q70 214 70 204V138C70 116 93 112 93 100Z" fill={`url(#${uid}-vidrio-champagne)`} stroke="#fff" stroke-opacity=".16" />
+      <path d="M92 50H108L112 96H88Z" fill={`url(#${uid}-oro)`} />
+      <rect x="91" y="40" width="18" height="12" rx="6" fill="#c9a044" />
+      <ellipse cx="100" cy="166" rx="24" ry="27" fill="#f1e6c7" />
+      <ellipse cx="100" cy="166" rx="20.5" ry="23.5" fill="none" stroke="#a98232" stroke-width="1.2" />
+      <rect x="86" y="158" width="28" height="3.4" rx="1" fill="#2b2410" /><rect x="90" y="166" width="20" height="2.4" rx="1" fill="#6b5a2c" /><rect x="92" y="172" width="16" height="2.4" rx="1" fill="#6b5a2c" />
+      <path d="M76 138V206" stroke="#fff" stroke-opacity=".2" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+
+  {(arte === 'botella-vodka') && (
+    <g>
+      <path d="M92 52H108V94C108 104 130 106 130 126V204Q130 214 120 214H80Q70 214 70 204V126C70 106 92 104 92 94Z" fill={`url(#${uid}-vidrio-vodka)`} stroke="#fff" stroke-opacity=".3" />
+      <rect x="90.5" y="42" width="19" height="13" rx="2.5" fill="#1a1d21" />
+      <rect x="73" y="144" width="54" height="46" rx="3" fill="#111417" />
+      <rect x="80" y="154" width="40" height="5" rx="1" fill="#f3f5f7" /><rect x="86" y="164" width="28" height="2.6" rx="1" fill="#8d97a1" /><rect x="88" y="171" width="24" height="2.6" rx="1" fill="#8d97a1" />
+      <g fill="#fff" fill-opacity=".14"><circle cx="86" cy="118" r="1.6" /><circle cx="112" cy="124" r="1.3" /><circle cx="94" cy="202" r="1.4" /><circle cx="108" cy="200" r="1.2" /></g>
+      <path d="M77 128V206" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" />
+    </g>
+  )}
+</svg>

@@ -1,0 +1,19 @@
+---
+import ReporteCierre from './ReporteCierre.astro'
+
+/**
+ * El reporte de cierre tal como lo abre quien recibe el link (admin/src/pages/ReportPage.tsx):
+ * una columna `max-w-3xl` con `px-8 py-12` sobre negro. Va dentro de <Ventana ancho={1280}>.
+ */
+interface Props {
+  parte?: 'arriba' | 'abajo'
+}
+
+const { parte = 'arriba' } = Astro.props
+---
+
+<div class="app-admin dark h-full w-full overflow-hidden bg-black text-white">
+  <div class="mx-auto max-w-3xl px-8 py-12">
+    <ReporteCierre parte={parte} />
+  </div>
+</div>

@@ -1,0 +1,163 @@
+---
+import Icon from '../../ui/Icon.astro'
+import { BOTELLAS, EVENTO, POS, TRAGOS } from '../../../data/demo'
+
+/**
+ * Réplica del punto de venta de la barra (admin/src/pages/PosPage.tsx), en su versión de escritorio
+ * (12 columnas): el catálogo del evento con aviso de stock, el checkout con cliente por DNI, promotor
+ * y medio de pago, y el pedido en curso. Se cobra en efectivo, tarjeta, Mercado Pago o saldo.
+ * Es la app en modo oscuro. Los importes se ven como los muestra la app en el POS (`$21500.00`).
+ * Va dentro de <Ventana ancho={1440}>: a ese ancho (`xl`) la app muestra el catálogo en 3 columnas
+ * y el pedido en curso tiene lugar para los nombres completos.
+ */
+const plata = (n: number) => `$${n.toFixed(2)}`
+const total = POS.carrito.reduce((s, i) => s + i.precio * i.cantidad, 0)
+const grupos = [
+  { nombre: 'Clásicos', productos: TRAGOS },
+  { nombre: 'Botellas', productos: BOTELLAS },
+]
+/** El gin viene justo (ver «En vivo»). La etiqueta va en «Gin premium»: su nombre corta después de «Gin» y no queda tapado. */
+const bajos = new Set(['b-gin'])
+const medios = [
+  { icono: 'banknote', etiqueta: 'Efectivo', activo: false },
+  { icono: 'credit-card', etiqueta: 'Tarjeta', activo: false },
+  { icono: 'qr-code', etiqueta: 'Mercado Pago', activo: false },
+  { icono: 'wallet', etiqueta: 'Saldo', activo: true },
+] as const
+const rotulo = 'text-xs font-semibold uppercase tracking-widest text-zinc-400'
+const panel = 'flex min-h-0 flex-col overflow-hidden rounded-2xl border border-zinc-800/50 bg-background'
+const campo = 'flex h-12 items-center rounded-xl border border-zinc-800/50 bg-black px-3 text-[15px]'
+---
+
+<div class="app-admin dark flex h-full w-full flex-col overflow-hidden bg-black text-white">
+  <header class="flex shrink-0 items-center justify-between border-b border-zinc-800/50 bg-black px-5 py-3">
+    <span class="flex h-11 shrink-0 items-center justify-center rounded-xl px-3 text-[13px] font-medium text-[#98989D]">Cerrar turno</span>
+    <div class="min-w-0 flex-1 px-2 text-center">
+      <h1 class="truncate text-lg font-bold tracking-tight text-foreground">Punto de venta</h1>
+      <p class="truncate text-[12px] text-[#98989D]">{POS.cajero} · {EVENTO.nombre} — {POS.barra}</p>
+    </div>
+    <div class="flex shrink-0 items-center gap-1">
+      <span class="flex h-11 w-11 items-center justify-center rounded-xl text-[#FF9500]"><Icon name="scan-line" class="h-5 w-5" /></span>
+      <span class="flex h-11 items-center justify-center rounded-xl px-2 text-[11px] font-medium text-[#98989D]">Online</span>
+      <span class="flex h-11 w-11 items-center justify-center rounded-xl text-[#98989D]"><Icon name="ellipsis-vertical" class="h-5 w-5" /></span>
+    </div>
+  </header>
+
+  <div class="grid min-h-0 flex-1 grid-cols-12 gap-5 p-5">
+    <!-- Catálogo -->
+    <section class:list={[panel, 'col-span-5']}>
+      <div class="shrink-0 space-y-3 border-b border-zinc-800/50 p-5">
+        <div class="flex items-center justify-between gap-3">
+          <p class={rotulo}>Productos del evento</p>
+          <span class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-input bg-input/30 px-2.5 text-xs font-semibold"><Icon name="package" class="h-3.5 w-3.5" />Stock del evento</span>
+        </div>
+        <div class="relative">
+          <Icon name="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8E93]" />
+          <div class="flex h-12 items-center rounded-xl border border-zinc-800/50 bg-black py-0 pr-4 pl-10 text-[15px] text-[#98989D]">Buscar producto…</div>
+        </div>
+      </div>
+      <div class="min-h-0 flex-1 overflow-hidden p-5">
+        <div class="space-y-6">
+          {grupos.map((g) => (
+            <div>
+              <p class="mb-2.5 px-0.5 text-[11px] font-semibold uppercase tracking-widest text-zinc-400">{g.nombre}</p>
+              <div class="grid grid-cols-3 gap-3">
+                {g.productos.map((p) => (
+                  <div class="relative flex flex-col gap-3 overflow-hidden rounded-2xl border border-zinc-700 bg-zinc-950/30 py-4 text-sm text-card-foreground">
+                    {bajos.has(p.id) && (
+                      <span class="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-amber-900/40 px-2 py-1 text-[0.65rem] font-bold uppercase tracking-wider text-amber-200">
+                        <Icon name="triangle-alert" class="h-3 w-3" />Stock bajo
+                      </span>
+                    )}
+                    <div class="px-4 py-0 pr-20"><div class="text-sm leading-normal font-bold tracking-tight text-white" style="font-size:16px;line-height:1.25">{p.nombre}</div></div>
+                    <div class="px-4 pb-0 pt-0"><p class="text-lg font-black tabular-nums tracking-tight text-[#FF9500]">{plata(p.precio)}</p></div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Checkout -->
+    <section class:list={[panel, 'col-span-4']}>
+      <div class="shrink-0 border-b border-zinc-800 px-5 py-4">
+        <p class={rotulo}>Resumen</p>
+        <h2 class="mt-1 text-xl font-black tracking-tighter text-white">Checkout</h2>
+      </div>
+      <div class="min-h-0 flex-1 space-y-6 overflow-hidden px-5 py-4">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="text-sm font-semibold uppercase tracking-widest text-zinc-400">Total</span>
+          <span class="text-4xl font-black tabular-nums tracking-tighter text-white">{plata(total)}</span>
+        </div>
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-400">Cliente (opcional)</p>
+          <div class="grid grid-cols-[7.5rem_1fr] gap-2">
+            <div class={campo}>12345678</div>
+            <div class={campo + ' text-white'}>Lucía Benítez</div>
+          </div>
+          <div class="mt-2 flex items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-2">
+            <div class="min-w-0">
+              <p class="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">Saldo disponible</p>
+              <p class="text-[15px] font-black tabular-nums text-white">$30000.00</p>
+              <p class="truncate text-xs text-zinc-400">Lucía Benítez</p>
+            </div>
+            <span class="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-input bg-input/30 px-3 text-xs font-semibold"><Icon name="plus" class="h-3.5 w-3.5" />Cargar saldo</span>
+          </div>
+        </div>
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-400">Promotor</p>
+          <div class="flex h-11 items-center justify-between rounded-xl border border-zinc-800/50 bg-background px-4 text-[15px] font-medium">Sin promotor<Icon name="chevron-down" class="size-4 text-muted-foreground" /></div>
+        </div>
+        <div>
+          <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-zinc-400">Pago</p>
+          <div class="flex flex-wrap gap-2 rounded-[28px] border border-zinc-800 bg-background p-2">
+            {medios.map((m) => (
+              <div class:list={[
+                'flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-2 py-3 text-sm font-bold',
+                m.activo ? 'bg-[#FF9500] text-white' : 'text-zinc-400',
+              ]}>
+                <span class:list={['flex h-10 w-10 items-center justify-center rounded-xl', m.activo ? 'bg-white/20' : 'bg-zinc-800']}>
+                  <Icon name={m.icono} class:list={['h-5 w-5', m.activo ? 'text-white' : 'text-zinc-300']} />
+                </span>
+                {m.etiqueta}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div class="shrink-0 border-t border-zinc-800 bg-zinc-950/90 p-5">
+        <div class="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-[#FF9500] text-[17px] font-bold tracking-tight text-white">
+          <Icon name="circle-dollar-sign" class="h-5 w-5 text-white" />Cobrar {plata(total)}
+        </div>
+      </div>
+    </section>
+
+    <!-- Pedido / historial -->
+    <section class:list={[panel, 'col-span-3']}>
+      <div class="flex shrink-0 items-center border-b border-zinc-800 bg-zinc-900/50 px-2 pt-2">
+        <span class="relative px-4 py-3 text-[14px] font-bold text-white">Este pedido<span class="absolute bottom-0 left-0 right-0 h-[3px] rounded-t-full bg-[#FF9500]"></span></span>
+        <span class="relative px-4 py-3 text-[14px] font-bold text-zinc-400">Historial</span>
+      </div>
+      <div class="min-h-0 flex-1 overflow-hidden p-4">
+        <ul class="flex flex-col gap-3">
+          {POS.carrito.map((i) => (
+            <li class="flex items-stretch gap-2 rounded-2xl border border-zinc-800 bg-zinc-950/40 p-3">
+              <div class="min-w-0 flex-1 self-center">
+                <p class="truncate text-sm font-bold text-white">{i.nombre}</p>
+                <p class="mt-1 text-xs text-zinc-400"><span class="font-bold text-zinc-100">{plata(i.precio * i.cantidad)}</span></p>
+              </div>
+              <div class="flex shrink-0 items-center gap-1">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-700 bg-background text-zinc-100"><Icon name="minus" class="h-3.5 w-3.5" /></span>
+                <span class="w-6 text-center text-sm font-black tabular-nums text-white">{i.cantidad}</span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-700 bg-background text-zinc-100"><Icon name="plus" class="h-3.5 w-3.5" /></span>
+                <span class="ml-0.5 flex h-9 w-9 items-center justify-center rounded-xl border border-red-900/50 bg-red-950/40 text-red-300"><Icon name="trash-2" class="h-3.5 w-3.5" /></span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+</div>

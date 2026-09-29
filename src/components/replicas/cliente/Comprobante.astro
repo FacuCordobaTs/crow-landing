@@ -1,0 +1,136 @@
+---
+import Icon from '../../ui/Icon.astro'
+import Qr from './Qr.astro'
+import { COMPRADORA, EVENTO } from '../../../data/demo'
+import { pesosExactos } from '../../../data/oferta'
+
+/**
+ * Réplica del comprobante del invitado (client/src/pages/receipt-page.tsx): lo que le llega por mail
+ * y desde acá maneja todo el evento. Tres vistas:
+ *  - `inicio`: «Hola, Lucía» y las tarjetas de Tus entradas · Tus consumos · Tu saldo.
+ *  - `entradas`: la entrada como ticket blanco con su QR (real, escaneable).
+ *  - `consumos`: los consumos comprados y «Armar orden de retiro».
+ * Fondo negro sólido (AppShell). Va dentro de <Telefono url="crow.ar/receipt"> (viewport de 390 × 704).
+ */
+interface Props {
+  vista: 'inicio' | 'entradas' | 'consumos'
+}
+
+const { vista } = Astro.props
+
+const tarjetas = [
+  { icono: 'ticket', titulo: 'Tus entradas', detalle: '3' },
+  { icono: 'wine', titulo: 'Tus consumos', detalle: '2' },
+  { icono: 'coins', titulo: 'Tu saldo', detalle: pesosExactos(0) },
+] as const
+
+const entradas = [
+  { nombre: 'General', precio: 14000, token: 'crow_7f3a9c21e5b84d06a1c9e0f2b7d4835c19a6e2f0' },
+  { nombre: 'General', precio: 14000, token: 'crow_c4e81b9a03d75f26be1a48d09c73e5f8a2d61b07' },
+  { nombre: 'VIP', precio: 26000, token: 'crow_91d2f7a6c85e30b4d19f6a2e7c03b58d4e1a9f62' },
+]
+const consumos = [
+  { nombre: 'Gin Tonic', pendientes: 2, canjeadas: 0 },
+]
+const tituloSeccion = { entradas: 'Tus entradas', consumos: 'Tus consumos' } as const
+---
+
+<div class="app-cliente dark relative h-full w-full overflow-hidden bg-black text-white">
+  <div class="mx-auto flex max-w-lg flex-col gap-10 px-6 pt-10">
+    <div class="flex justify-end">
+      <span class="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs font-medium text-white/35">
+        <Icon name="user-round" class="size-3.5" />
+        Mis eventos
+      </span>
+    </div>
+
+    <div class="flex flex-col gap-8">
+      {vista === 'inicio' && (
+        <>
+          <header class="space-y-3 pb-2">
+            <p class="text-sm font-medium text-white/45">{EVENTO.nombre}</p>
+            <h1 class="text-4xl font-bold tracking-[-0.035em] text-white">Hola, {COMPRADORA.primerNombre}</h1>
+            <p class="max-w-sm text-[15px] leading-relaxed text-white/50">Todo lo que necesitás para disfrutar el evento está acá.</p>
+          </header>
+          <nav class="flex flex-col gap-3" aria-label="Tu cuenta para el evento">
+            {tarjetas.map((t) => (
+              <div class="group flex w-full items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.035] px-5 py-5 text-left">
+                <span class="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-white/[0.07] text-white/80">
+                  <Icon name={t.icono} class="size-5" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="flex items-center justify-between gap-3">
+                    <span class="text-[17px] font-semibold tracking-tight text-white">{t.titulo}</span>
+                    <span class="text-sm font-semibold text-white/65">{t.detalle}</span>
+                  </span>
+                </span>
+                <Icon name="arrow-right" class="size-4 shrink-0 text-white/30" />
+              </div>
+            ))}
+          </nav>
+        </>
+      )}
+
+      {vista !== 'inicio' && (
+        <header class="space-y-5">
+          <span class="flex items-center gap-2 text-sm font-medium text-white/55">
+            <Icon name="arrow-left" class="size-4" />
+            Volver
+          </span>
+          <h1 class="text-3xl font-bold tracking-tight text-white">{tituloSeccion[vista]}</h1>
+        </header>
+      )}
+
+      {vista === 'entradas' && (
+        <div class="flex flex-col gap-3">
+          {entradas.slice(0, 3).map((t) => (
+            <article class="relative flex min-h-[6.25rem] min-w-0 overflow-hidden rounded-2xl bg-white text-zinc-950 shadow-[0_16px_45px_-24px_rgba(255,255,255,0.38)]">
+              <div class="flex min-w-0 flex-1 flex-col justify-center px-5 py-4 pr-4">
+                <p class="truncate text-base font-extrabold tracking-tight">{t.nombre}</p>
+                <p class="mt-1 text-sm font-semibold tabular-nums text-zinc-600">{pesosExactos(t.precio)}</p>
+                <span class="mt-2 w-fit rounded-full bg-emerald-100 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.14em] text-emerald-700">Pendiente</span>
+              </div>
+              <div class="relative flex w-[6.5rem] shrink-0 items-center justify-center border-l-2 border-dotted border-zinc-300 px-4 py-3">
+                <span aria-hidden="true" class="absolute -left-[9px] -top-[9px] size-4 rounded-full bg-black"></span>
+                <span aria-hidden="true" class="absolute -bottom-[9px] -left-[9px] size-4 rounded-full bg-black"></span>
+                <div class="relative mx-auto w-fit">
+                  <span class="absolute -right-1.5 -top-1.5 z-10 flex size-7 items-center justify-center rounded-full border-2 border-white bg-zinc-950 text-white shadow-lg">
+                    <Icon name="maximize-2" class="size-3" />
+                  </span>
+                  <Qr texto={t.token} class="size-24 rounded-lg" />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {vista === 'consumos' && (
+        <>
+          <ul class="overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.03]">
+            {consumos.map((c) => (
+              <li class="flex items-center justify-between gap-4 px-5 py-4">
+                <div class="min-w-0 flex-1">
+                  <p class="font-semibold text-white">{c.nombre}</p>
+                </div>
+                <span class="min-w-8 text-right text-lg font-semibold tabular-nums text-white/65">{c.pendientes}</span>
+              </li>
+            ))}
+          </ul>
+          <section class="rounded-2xl border border-white/[0.09] bg-white/[0.045] p-4">
+            <div class="flex h-14 w-full items-center justify-between rounded-xl bg-white px-4 font-bold text-black">
+              <span class="flex items-center gap-3"><Icon name="package-check" class="size-5" />Armar orden de retiro</span>
+              <Icon name="arrow-right" class="size-5" />
+            </div>
+          </section>
+          <section class="space-y-3">
+            <div class="flex items-baseline justify-between gap-3 px-1">
+              <h2 class="text-lg font-bold tracking-tight text-white">Mis retiros</h2>
+            </div>
+            <p class="rounded-2xl border border-dashed border-white/[0.09] px-5 py-5 text-sm leading-relaxed text-white/40">Cuando armes una orden para la barra, va a aparecer acá.</p>
+          </section>
+        </>
+      )}
+    </div>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+---
+import Icon from '../../ui/Icon.astro'
+import AdminEvento from './AdminEvento.astro'
+import { BARRAS, MENU_EVENTO, STOCK } from '../../../data/demo'
+import { pesosApp as pesos } from '../../../data/oferta'
+
+/**
+ * Réplica de la sección Barra de un evento (admin/src/components/events/event-bar-section.tsx y
+ * event-bars-tab.tsx): las barras del evento, el menú con el precio de este evento y el stock de
+ * insumos con «alcanza para ~N tragos». Modalidad «Gestión integral»: el stock se descuenta solo.
+ */
+const insignia = 'rounded-md bg-white/[0.07] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white/40'
+const resumen = (b: (typeof BARRAS)[number]) => `${b.productos} productos · ${b.personas} personas · ${b.insumos} insumos en stock`
+---
+
+<AdminEvento seccion="barra" estado="on_sale" titulo="Barra">
+  <div slot="accion" class="flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.10] bg-white/[0.04] px-3 text-sm font-medium text-white/50">
+    Gestionar catálogo global<Icon name="arrow-right" class="h-4 w-4" />
+  </div>
+
+  <div class="space-y-12">
+    <div class="space-y-8">
+      <div class="flex items-center justify-between gap-4">
+        <h3 class="text-[18px] font-semibold text-white">Configurar Barras</h3>
+        <span class="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl bg-[#FF9500] px-4 text-[13px] font-semibold text-white"><Icon name="plus" class="h-3.5 w-3.5" />Nueva barra</span>
+      </div>
+      <div class="overflow-hidden rounded-xl border border-white/[0.07] bg-white/[0.02]">
+        {BARRAS.map((b, i) => (
+          <div class:list={['flex w-full flex-wrap items-center gap-4 px-4 py-3.5 text-left', i > 0 && 'border-t border-white/[0.06]']}>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]"><Icon name="wine" class="h-4 w-4 text-white/30" /></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="truncate text-[15px] font-medium text-white">{b.nombre}</span>
+                {b.general && <span class={insignia}>General</span>}
+              </span>
+              <span class="mt-0.5 block truncate text-[12px] text-white/35">{resumen(b)}</span>
+            </span>
+            <span class="shrink-0 text-right">
+              <span class="block text-[11px] lowercase text-white/35">ventas</span>
+              <span class="block text-[15px] font-semibold tabular-nums text-white">{pesos(b.ventas)}</span>
+            </span>
+            <Icon name="chevron-right" class="h-4 w-4 shrink-0 text-white/25" />
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <section class="space-y-4">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h3 class="text-[18px] font-semibold text-white">Menú del evento</h3>
+          <p class="mt-0.5 text-[13px] text-white/35">Activá productos y configurá su precio para este evento.</p>
+        </div>
+        <span class="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl bg-[#FF9500] px-4 text-[13px] font-semibold text-white"><Icon name="plus" class="h-3.5 w-3.5" />Nuevo producto</span>
+      </div>
+      <div>
+        <p class="mb-1 text-[11px] font-medium uppercase tracking-wide text-white/35">Activos para el evento</p>
+        <div class="divide-y divide-white/[0.06]">
+          {MENU_EVENTO.map((m) => (
+            <div class="py-3">
+              <div class="flex items-center gap-3">
+                <span class="flex min-w-0 flex-1 items-center gap-3">
+                  <span class="flex h-4 w-4 shrink-0 items-center justify-center rounded-[4px] bg-[#FF9500]"><Icon name="check" class="h-3 w-3 text-white" stroke={3.5} /></span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-[15px] font-medium text-white">{m.nombre}</span>
+                    <span class="block text-[12px] text-white/35">Base {pesos(m.base)}</span>
+                  </span>
+                </span>
+                <span class="shrink-0 text-[12px] text-white/30">{m.alcanza}</span>
+                <span class="shrink-0 text-sm font-semibold text-[#FF9500]">{pesos(m.precio)}</span>
+                <span class="shrink-0 text-[13px] font-medium text-white/55">Cambiar precio</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <div class="flex items-center justify-between gap-4">
+        <div>
+          <h3 class="text-[18px] font-semibold text-white">Stock</h3>
+          <p class="mt-0.5 text-[13px] text-white/35">Cargá lo que comprás.</p>
+        </div>
+        <span class="inline-flex h-8 items-center justify-center gap-1.5 rounded-xl border border-white/[0.12] bg-white/[0.05] px-4 text-[13px] font-semibold text-white/70"><Icon name="plus" class="h-3.5 w-3.5" />Comprar mercadería</span>
+      </div>
+      <div class="divide-y divide-white/[0.06]">
+        <div class="flex items-center gap-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-white/25">
+          <span class="min-w-0 flex-1">Insumo</span>
+          <span class="w-24 text-right">Tenés</span>
+          <span class="w-20 text-right">Entra</span>
+        </div>
+        {STOCK.map((s) => (
+          <div class="py-2.5">
+            <div class="flex items-center gap-3">
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-[15px] font-medium text-white">{s.nombre}</p>
+                {s.alcanza && <p class="text-[12px] text-white/30">alcanza para {s.alcanza}</p>}
+              </div>
+              <span class="w-24 text-right text-[15px] font-semibold tabular-nums text-white">{s.tenes}</span>
+              <div class="w-20 text-right"><span class="text-[13px] font-medium text-white/55">+ Comprar</span></div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</AdminEvento>

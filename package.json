@@ -1,5 +1,5 @@
 {
-  "name": "",
+  "name": "landing",
   "type": "module",
   "version": "0.0.1",
   "engines": {
@@ -12,6 +12,12 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "^6.4.7"
+    "@tailwindcss/vite": "^4.2.2",
+    "astro": "^6.4.7",
+    "qrcode": "^1.5.4",
+    "tailwindcss": "^4.2.2"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.6"
   }
 }

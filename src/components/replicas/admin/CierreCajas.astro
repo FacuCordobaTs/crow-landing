@@ -1,0 +1,52 @@
+---
+import Icon from '../../ui/Icon.astro'
+import { CIERRE, EVENTO } from '../../../data/demo'
+import { pesosApp } from '../../../data/oferta'
+
+/**
+ * Réplica del paso «Las cajas» de la ceremonia de cierre (admin/src/components/events/
+ * event-closing-ceremony.tsx → `StepCajas`): el único flujo por pasos de la app. Se cuenta el efectivo
+ * de cada puesto y al lado está lo que el sistema esperaba: si falta plata, se ve en qué caja.
+ * Va dentro de <Telefono> (sin barra de Safari), en el celular de quien cierra.
+ */
+const contados = ['1184000', '606500', '']
+---
+
+<div class="app-admin dark relative flex h-full w-full flex-col overflow-hidden bg-black text-white">
+  <div class="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-6 pt-[70px]">
+    <div class="mb-8">
+      <p class="text-[12px] uppercase tracking-[0.2em] text-white/30">{EVENTO.nombre} · cierre</p>
+      <div class="mt-3 flex items-center gap-2">
+        <div class="h-1 flex-1 rounded-full bg-[#FF9500]"></div>
+        <div class="h-1 flex-1 rounded-full bg-[#FF9500]"></div>
+        <div class="h-1 flex-1 rounded-full bg-white/[0.10]"></div>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="text-2xl font-bold tracking-tight text-white">Las cajas</h2>
+      <p class="mt-1.5 text-[14px] text-white/40">Contá el efectivo de cada puesto. Al lado está lo que el sistema espera.</p>
+      <ul class="mt-8 space-y-3">
+        {CIERRE.cajas.map((c, i) => (
+          <li class="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div class="min-w-0">
+                <p class="text-[16px] font-semibold text-white">{c.puesto}</p>
+                <p class="mt-0.5 text-[13px] text-white/40">se esperaba <span class="font-semibold tabular-nums text-white/70">{pesosApp(c.esperado)}</span> en efectivo</p>
+              </div>
+              <div class="flex h-16 w-32 shrink-0 items-center justify-center rounded-2xl border border-white/[0.12] bg-white/[0.03] text-center text-3xl font-bold tabular-nums text-white">
+                {contados[i] || <span class="text-white/20">0</span>}
+              </div>
+            </div>
+            <p class="mt-2 text-right text-[12px] text-white/30">¿cuánto contaste?</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mt-auto flex items-center justify-between pt-6">
+      <span class="inline-flex h-9 items-center gap-2 px-2.5 text-sm font-medium text-white/50"><Icon name="arrow-left" class="h-4 w-4" />Atrás</span>
+      <span class="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-white/[0.10] px-6 text-[15px] font-semibold text-white">Siguiente<Icon name="arrow-right" class="h-4 w-4" /></span>
+    </div>
+  </div>
+</div>

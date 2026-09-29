@@ -1,0 +1,88 @@
+---
+import { EVENTO } from '../../../data/demo'
+import { crearUid } from '../../../lib/uid'
+
+/**
+ * El flyer del evento de ejemplo («Aurora»): arte original hecho en SVG, no una foto. En la app
+ * este lugar lo ocupa la imagen que sube la productora (`event.imageUrl`). Es 4:5 (400 × 500).
+ * `uid` evita que dos flyers en la misma página compartan ids de gradientes.
+ */
+interface Props {
+  uid?: string
+  class?: string
+}
+
+const { uid: base = 'fl', class: className } = Astro.props
+const uid = crearUid(base)
+
+// Estrellas determinísticas (sin Math.random: el build tiene que dar siempre lo mismo).
+const azar = (n: number) => {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return x - Math.floor(x)
+}
+const estrellas = Array.from({ length: 46 }, (_, i) => ({
+  x: 10 + azar(i * 3 + 1) * 380,
+  y: 8 + azar(i * 3 + 2) * 250,
+  r: 0.4 + azar(i * 3 + 3) * 1.15,
+  o: 0.25 + azar(i * 7 + 5) * 0.65,
+}))
+const reflejos = [
+  { y: 380, w: 168, o: 0.55 },
+  { y: 389, w: 138, o: 0.45 },
+  { y: 399, w: 108, o: 0.4 },
+  { y: 411, w: 80, o: 0.32 },
+  { y: 425, w: 54, o: 0.26 },
+  { y: 442, w: 32, o: 0.2 },
+  { y: 462, w: 16, o: 0.14 },
+]
+---
+
+<svg viewBox="0 0 400 500" class={className} xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id={`${uid}-cielo`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#03040d" />
+      <stop offset=".38" stop-color="#0e0b2e" />
+      <stop offset=".62" stop-color="#3a1b5d" />
+      <stop offset=".8" stop-color="#a8395c" />
+      <stop offset=".92" stop-color="#ea7a4c" />
+      <stop offset="1" stop-color="#ffb46a" />
+    </linearGradient>
+    <radialGradient id={`${uid}-sol`} cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6dd" />
+      <stop offset=".62" stop-color="#ffc78a" />
+      <stop offset="1" stop-color="#f58a4b" />
+    </radialGradient>
+    <radialGradient id={`${uid}-brillo`} cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ff9a55" stop-opacity=".6" />
+      <stop offset=".55" stop-color="#ff7a4a" stop-opacity=".18" />
+      <stop offset="1" stop-color="#ff7a4a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id={`${uid}-agua`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a1638" />
+      <stop offset=".35" stop-color="#150a1f" />
+      <stop offset="1" stop-color="#05040a" />
+    </linearGradient>
+    <clipPath id={`${uid}-horizonte`}><rect x="0" y="0" width="400" height="372" /></clipPath>
+  </defs>
+
+  <rect width="400" height="372" fill={`url(#${uid}-cielo)`} />
+  {estrellas.map((e) => <circle cx={e.x.toFixed(1)} cy={e.y.toFixed(1)} r={e.r.toFixed(2)} fill="#fff" fill-opacity={e.o.toFixed(2)} />)}
+  <circle cx="200" cy="372" r="214" fill={`url(#${uid}-brillo)`} clip-path={`url(#${uid}-horizonte)`} />
+  <circle cx="200" cy="372" r="76" fill={`url(#${uid}-sol)`} clip-path={`url(#${uid}-horizonte)`} />
+
+  <path d="M0 372V350C28 343 52 338 84 343C112 348 130 358 158 356C190 353 214 340 246 342C280 344 300 354 330 350C356 347 378 340 400 346V372Z" fill="#100716" />
+  <path d="M0 372V362C40 356 70 362 110 364C160 367 200 358 250 360C300 362 350 356 400 362V372Z" fill="#07040c" />
+
+  <rect y="372" width="400" height="128" fill={`url(#${uid}-agua)`} />
+  {reflejos.map((r) => (
+    <rect x={200 - r.w / 2} y={r.y} width={r.w} height="2.2" rx="1.1" fill="#ffb877" fill-opacity={r.o} />
+  ))}
+
+  <text x="207" y="132" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-weight="300" font-size="66" letter-spacing="14" fill="#fff" fill-opacity=".95">AURORA</text>
+  <text x="203" y="160" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-weight="500" font-size="9.5" letter-spacing="5" fill="#fff" fill-opacity=".62">NOCHE DE ELECTRÓNICA</text>
+
+  <text x="200" y="440" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-weight="500" font-size="8.5" letter-spacing="4.5" fill="#fff" fill-opacity=".5">LIVE · VISUALES · DJ SET</text>
+  <line x1="34" y1="454" x2="366" y2="454" stroke="#fff" stroke-opacity=".22" />
+  <text x="34" y="474" font-family="'Inter', system-ui, sans-serif" font-weight="600" font-size="11.5" letter-spacing="4" fill="#fff" fill-opacity=".9">24.10.26</text>
+  <text x="366" y="474" text-anchor="end" font-family="'Inter', system-ui, sans-serif" font-weight="600" font-size="11.5" letter-spacing="4" fill="#fff" fill-opacity=".9">{EVENTO.lugar.toUpperCase()}</text>
+</svg>

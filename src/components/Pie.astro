@@ -1,0 +1,78 @@
+---
+import Logo from './ui/Logo.astro'
+import Icon from './ui/Icon.astro'
+import { enlaceWhatsapp, URL_ADMIN, URL_CLIENTE, WHATSAPP_VISIBLE } from '../data/oferta'
+
+const columnas = [
+  {
+    titulo: 'Producto',
+    enlaces: [
+      { href: '/#como-funciona', texto: 'Cómo funciona' },
+      { href: '/#pagina', texto: 'La página del evento' },
+      { href: '/#puerta', texto: 'Puerta' },
+      { href: '/#barra', texto: 'Barra' },
+      { href: '/#panel', texto: 'Panel' },
+      { href: '/#cierre', texto: 'Cierre' },
+    ],
+  },
+  {
+    titulo: 'Ayuda',
+    enlaces: [
+      { href: '/#preguntas', texto: 'Preguntas frecuentes' },
+      { href: '/#empezar', texto: 'Cómo empezar' },
+      { href: enlaceWhatsapp(), texto: 'Hablemos por WhatsApp', externo: true },
+    ],
+  },
+  {
+    titulo: 'Crow',
+    enlaces: [
+      { href: URL_ADMIN, texto: 'Entrar al panel', externo: true },
+      { href: URL_CLIENTE, texto: 'crow.ar', externo: true },
+    ],
+  },
+]
+---
+
+<footer class="tema-noche border-t" style="border-color:var(--linea)">
+  <div class="contenedor grid gap-12 py-16 md:grid-cols-[1.3fr_2fr] md:py-20">
+    <div class="max-w-sm">
+      <a href="/" class="inline-flex items-center gap-3" aria-label="Crow, inicio">
+        <Logo size={38} />
+        <span class="font-display text-[26px] font-semibold leading-none tracking-[.01em]">Crow</span>
+      </a>
+      <p class="mt-5 text-[15px] font-light leading-relaxed" style="color:var(--fg-2)">
+        Entradas, puerta y barras de tu evento en un solo lugar. Tus invitados llegan esperados. Vos llegás tranquilo.
+      </p>
+      <a href={enlaceWhatsapp()} target="_blank" rel="noopener" class="mt-6 inline-flex h-10 items-center gap-2 rounded-full bg-white/[.06] px-4 text-[14px] font-medium text-ivory ring-1 ring-white/10 transition-colors hover:bg-white/[.11]">
+        <Icon name="message-circle" class="size-4 text-gold" stroke={2.2} />
+        {WHATSAPP_VISIBLE}
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 gap-8 sm:grid-cols-3">
+      {columnas.map((col) => (
+        <div>
+          <p class="text-[11.5px] font-medium uppercase tracking-[.3em]" style="color:var(--fg-3)">{col.titulo}</p>
+          <ul class="mt-4 space-y-2.5">
+            {col.enlaces.map((e) => (
+              <li>
+                <a
+                  href={e.href}
+                  target={'externo' in e && e.externo ? '_blank' : undefined}
+                  rel={'externo' in e && e.externo ? 'noopener' : undefined}
+                  class="text-[15px] text-ivory/70 transition-colors hover:text-ivory"
+                >{e.texto}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+  <div class="border-t" style="border-color:var(--linea)">
+    <div class="contenedor flex flex-col gap-2 py-6 text-[13px] sm:flex-row sm:items-center sm:justify-between" style="color:var(--fg-3)">
+      <p>© 2026 Crow · Gestión de noches · Hecho en Argentina</p>
+      <p>Las pantallas de esta página son de la app, con datos de ejemplo.</p>
+    </div>
+  </div>
+</footer>

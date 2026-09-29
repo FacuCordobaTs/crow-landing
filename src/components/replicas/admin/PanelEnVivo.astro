@@ -1,0 +1,69 @@
+---
+import Icon from '../../ui/Icon.astro'
+import AdminEvento from './AdminEvento.astro'
+import { EN_VIVO, EVENTO } from '../../../data/demo'
+import { entero, pesosApp } from '../../../data/oferta'
+
+/**
+ * Réplica del panel «En vivo» (admin/src/components/events/event-live-panel.tsx): cuando el evento
+ * arranca, la app cambia de piel. El espacio de trabajo se repliega y queda un panel de lectura,
+ * oscuro y en calma: la cifra de la noche, tres números grandes, el stock crítico y el feed de la
+ * última actividad. Se refresca solo cada 20 segundos.
+ * `animarNueva`: la primera venta del feed entra con una animación, como recién llegada.
+ */
+interface Props {
+  animarNueva?: boolean
+}
+
+const { animarNueva = false } = Astro.props
+---
+
+<AdminEvento seccion={null} estado="live">
+  <div class="mx-auto max-w-5xl px-8 py-10">
+    <div class="mb-12 text-center">
+      <p class="text-[13px] uppercase tracking-[0.2em] text-white/30">{EVENTO.nombre} · en vivo</p>
+      <p class="mt-4 text-7xl font-bold tabular-nums tracking-tight text-white">{pesosApp(EN_VIVO.total)}</p>
+      <p class="mt-2 text-[14px] text-white/35">recaudado total</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-px overflow-hidden rounded-3xl border border-white/[0.07] bg-white/[0.02]">
+      <div class="bg-black/40 px-6 py-7">
+        <p class="text-[12px] lowercase text-white/35">gente adentro</p>
+        <p class="mt-2 text-5xl font-bold tracking-tight"><span class="tabular-nums text-white">{entero(EN_VIVO.adentro)}</span><span class="text-2xl font-medium text-white/25"> / {entero(EN_VIVO.vendidas)}</span></p>
+      </div>
+      <div class="bg-black/40 px-6 py-7">
+        <p class="text-[12px] lowercase text-white/35">barra · última hora</p>
+        <p class="mt-2 text-5xl font-bold tracking-tight"><span class="tabular-nums text-white">{entero(EN_VIVO.ventasHora)}</span><span class="text-2xl font-medium text-white/25"> ventas</span></p>
+      </div>
+      <div class="bg-black/40 px-6 py-7">
+        <p class="text-[12px] lowercase text-white/35">barra · total</p>
+        <p class="mt-2 text-5xl font-bold tracking-tight"><span class="tabular-nums text-white">{pesosApp(EN_VIVO.barraTotal)}</span></p>
+      </div>
+    </div>
+
+    <div class="mt-6 flex flex-wrap gap-2">
+      {EN_VIVO.critico.map((c) => (
+        <span class="rounded-full border border-amber-500/25 bg-amber-500/[0.06] px-3.5 py-1.5 text-[13px] text-amber-200/80">{c.nombre}: ~{c.tragos} tragos</span>
+      ))}
+    </div>
+
+    <div class="mt-12">
+      <p class="mb-4 text-[12px] uppercase tracking-[0.18em] text-white/25">última actividad</p>
+      <ul class="divide-y divide-white/[0.05]">
+        {EN_VIVO.actividad.map((s, i) => (
+          <li class:list={['flex items-center gap-4 py-2.5 text-[14px]', animarNueva && i === 0 && 'venta-nueva']}>
+            <span class="w-12 shrink-0 tabular-nums text-white/30">{s.hora}</span>
+            <span class="min-w-0 flex-1 truncate text-white/60">{s.detalle}</span>
+            <span class="shrink-0 tabular-nums text-white/45">{pesosApp(s.monto)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mt-14 flex justify-center">
+      <span class="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.04] px-5 text-[14px] font-medium text-white/60">
+        <Icon name="sliders-horizontal" class="h-4 w-4" />Intervenir
+      </span>
+    </div>
+  </div>
+</AdminEvento>

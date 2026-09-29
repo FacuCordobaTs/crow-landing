@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro'
+import type { NombreIcono } from './lucide'
+
+/**
+ * Una característica: ícono en un cuadrito, título y una frase. Toma los colores del tema de la
+ * sección (`tema-noche` o `tema-dia`), así que sirve en las dos.
+ */
+interface Props {
+  icono: NombreIcono
+  titulo: string
+  texto: string
+  retraso?: number
+}
+
+const { icono, titulo, texto, retraso = 0 } = Astro.props
+---
+
+<li class="revelar" style={`--retraso:${retraso}ms`}>
+  <span class="rasgo-icono grid size-11 place-items-center rounded-2xl"><Icon name={icono} class="size-5" /></span>
+  <h3 class="mt-4 text-[18px] font-semibold tracking-tight" style="color:var(--fg)">{titulo}</h3>
+  <p class="mt-1.5 text-[15.5px] leading-relaxed" style="color:var(--fg-2)">{texto}</p>
+</li>
+

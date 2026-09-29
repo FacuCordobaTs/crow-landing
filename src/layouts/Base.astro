@@ -1,0 +1,115 @@
+---
+import '../styles/global.css'
+import Nav from '../components/Nav.astro'
+import Pie from '../components/Pie.astro'
+
+interface Props {
+  titulo?: string
+  descripcion?: string
+  canonical?: string
+}
+
+const {
+  titulo = 'Crow · Entradas, puerta y barras de tu evento en un solo lugar',
+  descripcion = 'Crow es la plataforma para productoras, clubes y festivales: vendé entradas y consumos con tu propio link, controlá la puerta y las barras con QR, y cerrá la noche con el reporte hecho.',
+  canonical = Astro.url.pathname,
+} = Astro.props
+
+const sitio = Astro.site?.toString().replace(/\/$/, '') ?? 'https://somos.crow.ar'
+const url = `${sitio}${canonical}`
+const imagen = `${sitio}/og.png`
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{titulo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={url} />
+    <meta name="theme-color" content="#0B0B0C" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Crow" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:image" content={imagen} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={imagen} />
+
+    <!-- Tipografías: las de la landing (Cormorant + Inter) y las de las apps que se replican
+         (Inter en el panel, Satoshi en la página del invitado, cargada igual que en client/index.html). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:opsz,wght@14..32,300..800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link href="https://api.fontshare.com/v2/css?f[]=satoshi@900,700,500,300,400&display=swap" rel="stylesheet" />
+
+    <script is:inline>document.documentElement.classList.add('js')</script>
+
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'Crow',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web, Windows',
+        description: descripcion,
+        url: sitio,
+      })}
+    />
+  </head>
+  <body>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-ivory focus:px-4 focus:py-2 focus:text-ink">Saltar al contenido</a>
+    <Nav />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Pie />
+
+    <script>
+      // Aparición suave de bloques al entrar en pantalla.
+      const revelables = document.querySelectorAll<HTMLElement>('.revelar')
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entradas) => {
+          for (const e of entradas) {
+            if (e.isIntersecting) {
+              e.target.classList.add('visible')
+              io.unobserve(e.target)
+            }
+          }
+        }, { rootMargin: '0px 0px -8% 0px', threshold: 0.1 })
+        revelables.forEach((el) => io.observe(el))
+      } else {
+        revelables.forEach((el) => el.classList.add('visible'))
+      }
+
+      // Navegadores sin tan(atan2()) en CSS: la escala de las réplicas se calcula acá.
+      if (!CSS.supports('transform', 'scale(tan(atan2(1px, 2px)))')) {
+        const ro = new ResizeObserver((entradas) => {
+          for (const e of entradas) {
+            const el = e.target as HTMLElement
+            const w = Number(getComputedStyle(el).getPropertyValue('--escala-w')) || 1
+            el.style.setProperty('--escala-k', String(el.clientWidth / w))
+          }
+        })
+        document.querySelectorAll<HTMLElement>('.escala').forEach((el) => ro.observe(el))
+      }
+    </script>
+  </body>
+</html>

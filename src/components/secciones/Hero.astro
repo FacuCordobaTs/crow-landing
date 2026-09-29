@@ -1,0 +1,124 @@
+---
+import Icon from '../ui/Icon.astro'
+import Logo from '../ui/Logo.astro'
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import Ventana from '../marcos/Ventana.astro'
+import PanelEnVivo from '../replicas/admin/PanelEnVivo.astro'
+import Escaner from '../replicas/admin/Escaner.astro'
+import EventoEntradas from '../replicas/cliente/EventoEntradas.astro'
+import { enlaceWhatsapp } from '../../data/oferta'
+import { EN_VIVO } from '../../data/demo'
+
+const checks = [
+  'Tus invitados compran sin instalar nada',
+  'Puerta y barras desde el celular',
+  'Reporte de cierre para compartir',
+]
+---
+
+<section class="tema-noche relative overflow-hidden pt-[128px] sm:pt-[150px]">
+  <div class="fondo-hero pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <Logo
+    variante="solo"
+    size={720}
+    class="pointer-events-none absolute left-1/2 top-[300px] hidden -translate-x-1/2 -translate-y-1/2 text-white opacity-[.03] sm:block"
+  />
+
+  <div class="contenedor relative text-center">
+    <p class="revelar mx-auto inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-medium" style="background:rgb(255 255 255 / .05);box-shadow:0 0 0 1px var(--panel-borde);color:var(--fg-2)">
+      <span class="punto-vivo"></span><span class="sm:hidden">Entradas, puerta y barras</span><span class="hidden sm:inline">Para productoras, clubes y festivales</span>
+    </p>
+    <h1 class="revelar titulo-xl mx-auto mt-6 max-w-[13ch] sm:max-w-[16ch] lg:max-w-none" style="--retraso:80ms">
+      La noche ya está resuelta<br class="hidden lg:block" /> <em>antes de empezar.</em>
+    </h1>
+    <p class="revelar bajada mx-auto mt-7 max-w-[40rem]" style="--retraso:160ms">
+      Crow es donde tu productora vende las entradas y los tragos, controla la puerta y las barras con QR, y cierra la
+      noche con el reporte hecho. Tus invitados llegan esperados. Vos llegás tranquilo.
+    </p>
+    <div class="revelar mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row" style="--retraso:240ms">
+      <a href={enlaceWhatsapp()} target="_blank" rel="noopener" class="boton boton-marfil w-full max-w-xs sm:w-auto">
+        <Icon name="message-circle" class="size-[18px]" stroke={2.2} />Hablemos
+      </a>
+      <a href="#como-funciona" class="boton boton-linea w-full max-w-xs sm:w-auto">
+        Ver cómo funciona<Icon name="arrow-right" class="size-4 rotate-90" />
+      </a>
+    </div>
+    <ul class="revelar mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[14px]" style="--retraso:320ms;color:var(--fg-2)">
+      {checks.map((c) => (
+        <li class="flex items-center gap-1.5"><Icon name="circle-check" class="size-4" stroke={2.2} />{c}</li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- Composición: el invitado compra en el celular → la venta entra al panel en vivo → en la puerta se escanea -->
+  <div class="revelar contenedor relative mt-14 pb-20 sm:mt-20 sm:pb-32" style="--retraso:200ms">
+    <div class="relative mx-auto hidden max-w-[1160px] md:block">
+      <div class="sombra-profunda relative ml-[9%] w-[76%] rounded-[16px]">
+        <Escala ancho={1280} alto={860} etiqueta="Panel de Crow en vivo durante Aurora: lo recaudado en la noche, la gente adentro, las ventas de barra y las últimas ventas">
+          <Ventana ancho={1280} alto={860} fade>
+            <PanelEnVivo animarNueva />
+          </Ventana>
+        </Escala>
+      </div>
+
+      <div class="absolute -bottom-[17%] left-0 w-[20%] drop-shadow-[0_30px_50px_rgba(0,0,0,0.65)]">
+        <div class="aparece absolute -top-[13%] left-[6%] z-10 flex items-center gap-2 whitespace-nowrap rounded-2xl bg-ivory px-3.5 py-2.5 text-[13px] font-semibold text-ink shadow-lg ring-1 ring-black/5" style="--retraso:1.3s">
+          <span class="grid size-6 place-items-center rounded-full bg-emerald-500 text-white"><Icon name="check" class="size-3.5" stroke={3} /></span>
+          Pagó con Mercado Pago
+          <span class="font-normal text-ink-3">· ya tiene su QR</span>
+        </div>
+        <Escala ancho={412} alto={866} etiqueta="La página de Aurora en el navegador del celular de una invitada, eligiendo sus entradas">
+          <Telefono url="crow.ar/aurora" fondo="#0a0a0a">
+            <EventoEntradas />
+          </Telefono>
+        </Escala>
+      </div>
+
+      <div class="absolute right-0 top-[9%] w-[19%] rotate-[3deg]">
+        <div class="drop-shadow-[0_28px_40px_rgba(0,0,0,0.6)]">
+          <Escala ancho={412} alto={866} etiqueta="El escáner de la puerta en el celular del guardia: «Ticket válido», ingreso autorizado">
+            <Telefono fondo="#000">
+              <Escaner estado="valido" />
+            </Telefono>
+          </Escala>
+        </div>
+        <div class="aparece absolute -bottom-[4%] -left-[26%] flex -rotate-[3deg] items-center gap-2 whitespace-nowrap rounded-2xl bg-night-3 px-3.5 py-2.5 text-[13px] font-semibold text-ivory shadow-lg ring-1 ring-white/15" style="--retraso:2.4s">
+          <Icon name="users" class="size-4 text-gold" />{EN_VIVO.adentro} adentro
+        </div>
+      </div>
+    </div>
+
+    <!-- En celular: la página del evento y el escáner -->
+    <div class="relative mx-auto flex max-w-[380px] items-start justify-center md:hidden">
+      <div class="relative z-10 w-[64%] drop-shadow-[0_24px_40px_rgba(0,0,0,0.6)]">
+        <Escala ancho={412} alto={866} etiqueta="La página de Aurora en el navegador del celular de una invitada, eligiendo sus entradas">
+          <Telefono url="crow.ar/aurora" fondo="#0a0a0a">
+            <EventoEntradas />
+          </Telefono>
+        </Escala>
+      </div>
+      <div class="-ml-[12%] mt-[16%] w-[50%] rotate-[4deg] drop-shadow-[0_18px_26px_rgba(0,0,0,0.55)]">
+        <Escala ancho={412} alto={866} etiqueta="El escáner de la puerta en el celular del guardia: «Ticket válido»">
+          <Telefono fondo="#000">
+            <Escaner estado="valido" />
+          </Telefono>
+        </Escala>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .fondo-hero {
+    background:
+      radial-gradient(56rem 26rem at 50% -4%, rgb(255 255 255 / .08), transparent 70%),
+      radial-gradient(64rem 30rem at 50% 78%, rgb(194 168 124 / .11), transparent 70%);
+  }
+  .sombra-profunda {
+    box-shadow:
+      0 2px 4px rgb(0 0 0 / .4),
+      0 30px 60px -12px rgb(0 0 0 / .75),
+      0 60px 120px -40px rgb(194 168 124 / .24);
+  }
+</style>

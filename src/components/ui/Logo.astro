@@ -1,0 +1,25 @@
+---
+import { CUERVO_ICONO, CUERVO_PATH, CUERVO_SOLO } from './cuervo'
+
+interface Props {
+  /** Lado del cuadrado (o ancho de la marca), en px. */
+  size?: number
+  /** `icono`: el ícono de la app (cuervo blanco sobre negro, esquinas redondeadas). `solo`: la marca sin fondo, en color de texto. */
+  variante?: 'icono' | 'solo'
+  class?: string
+}
+
+const { size = 32, variante = 'icono', class: className } = Astro.props
+---
+
+{variante === 'icono' ? (
+  <span
+    class:list={['inline-block shrink-0 overflow-hidden bg-black ring-1 ring-white/15', className]}
+    style={`width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.24)}px`}
+    aria-hidden="true"
+  >
+    <svg viewBox={CUERVO_ICONO} class="block size-full"><path fill="#fff" fill-rule="evenodd" d={CUERVO_PATH} /></svg>
+  </span>
+) : (
+  <svg viewBox={CUERVO_SOLO} class={className} style={`width:${size}px`} aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d={CUERVO_PATH} /></svg>
+)}

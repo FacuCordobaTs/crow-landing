@@ -1,0 +1,58 @@
+---
+import Icon from '../../ui/Icon.astro'
+import { pesosExactos } from '../../../data/oferta'
+
+/**
+ * Réplica de `MinimalTicketRow` (client/src/pages/event-detail-page.tsx), diseño clásico:
+ * talón con el ícono de entrada, nombre + precio, "+" para sumar y, con cantidad, el contador
+ * "2 x" y el riel "−" a la derecha. Sin cantidad la fila es 56 px más angosta (deja lugar al riel).
+ * Los `js-*` son los enganches de la demo interactiva (ver EventoEntradas.astro).
+ */
+interface Props {
+  id: string
+  nombre: string
+  precio: number
+  cantidad?: number
+  /** `formatAdmissionWindow`: la ventana de ingreso del tipo, en ámbar. */
+  ingreso?: string
+}
+
+const { id, nombre, precio, cantidad = 0, ingreso } = Astro.props
+const activa = cantidad > 0
+---
+
+<li data-tipo={id} data-precio={precio} data-cantidad={cantidad} class="js-fila">
+  <div class:list={[
+    'js-tarjeta relative flex items-stretch overflow-hidden rounded-2xl transition-colors',
+    activa ? 'w-full bg-white/[0.08]' : 'w-[calc(100%-3.5rem)] bg-white/[0.04]',
+  ]}>
+    <div class="flex w-14 shrink-0 items-center justify-center bg-white/[0.03]">
+      <Icon name="ticket" class="size-6 text-white/60" stroke={1.75} />
+    </div>
+
+    <button type="button" tabindex="-1" class="js-mas flex min-w-0 flex-1 items-center gap-3 px-4 py-4 text-left outline-none" aria-label={`Sumar una entrada ${nombre}`}>
+      <span class:list={['js-contador flex shrink-0 items-center gap-1', !activa && 'hidden']}>
+        <span class="js-cant text-[20px] font-bold leading-none tabular-nums text-white">{cantidad}</span>
+        <span class="text-[13px] font-semibold text-white/35">x</span>
+      </span>
+      <span class="flex min-w-0 flex-1 flex-col justify-center">
+        <span class="truncate text-[16px] font-bold leading-tight tracking-tight text-white">{nombre}</span>
+        {ingreso && <span class="mt-1 text-xs leading-relaxed text-amber-200">{ingreso}</span>}
+        <span class="mt-1 text-[14px] font-semibold tabular-nums text-white/60">{pesosExactos(precio)}</span>
+      </span>
+      <span class="flex size-10 shrink-0 items-center justify-center text-white" aria-hidden="true">
+        <Icon name="plus" class="size-6" stroke={2.5} />
+      </span>
+    </button>
+
+    <button type="button" tabindex="-1" class:list={['js-menos flex w-14 shrink-0 items-center justify-center border-l border-white/10 text-white/60 outline-none', !activa && 'hidden']} aria-label={`Sacar una entrada ${nombre}`}>
+      <Icon name="minus" class="size-5" />
+    </button>
+
+    <div
+      aria-hidden="true"
+      class="js-subrayado pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left rounded-full bg-white/35 transition-[transform,opacity] duration-300"
+      style={`transform:scaleX(${activa ? 1 : 0});opacity:${activa ? 0.5 : 0}`}
+    ></div>
+  </div>
+</li>

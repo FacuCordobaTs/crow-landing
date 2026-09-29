@@ -1,0 +1,30 @@
+---
+import Flyer from './Flyer.astro'
+import { EVENTO } from '../../../data/demo'
+
+/**
+ * Réplica de la portada del evento en el diseño clásico (client/src/pages/event-detail-page.tsx →
+ * `MinimalCover`, `appearance="minimal"`): fondo negro sólido, el flyer en una tarjeta y, abajo,
+ * nombre, fecha y el botón blanco. Sin transparencias ni desenfoques.
+ * Va dentro de <Telefono url="crow.ar/aurora"> (viewport de 390 × 704).
+ * Los tamaños en `vw`/`dvh` de la app están resueltos a px para ese viewport.
+ */
+---
+
+<div class="app-cliente dark relative h-full w-full overflow-hidden bg-[#0a0a0a] text-white">
+  <div class="absolute inset-x-5 top-8 mx-auto flex max-w-md items-center justify-center overflow-hidden rounded-[26px] bg-neutral-950">
+    <Flyer uid="portada" class="block h-auto w-full" />
+  </div>
+
+  <section class="absolute inset-x-0 bottom-0 mx-auto flex w-full max-w-lg flex-col overflow-hidden bg-[#0a0a0a] px-5 pt-5 pb-4">
+    <header class="mt-auto shrink-0">
+      <h1 class="max-h-[3.2em] overflow-hidden text-pretty font-bold leading-[1.04] tracking-[-0.02em] text-white [overflow-wrap:anywhere]" style="font-size:34.3px">
+        {EVENTO.nombre}
+      </h1>
+      <p class="mt-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-white/45">{EVENTO.dia}</p>
+    </header>
+    <button type="button" tabindex="-1" class="mt-5 h-[3.5rem] w-full shrink-0 rounded-full bg-white text-[17px] font-semibold text-black">
+      Comprar Entradas
+    </button>
+  </section>
+</div>

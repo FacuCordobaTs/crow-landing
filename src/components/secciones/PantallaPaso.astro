@@ -1,0 +1,70 @@
+---
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import Ventana from '../marcos/Ventana.astro'
+import EventoPortada from '../replicas/cliente/EventoPortada.astro'
+import Checkout from '../replicas/cliente/Checkout.astro'
+import QrEntrada from '../replicas/cliente/QrEntrada.astro'
+import Retiro from '../replicas/cliente/Retiro.astro'
+import Escaner from '../replicas/admin/Escaner.astro'
+import ReportePagina from '../replicas/admin/ReportePagina.astro'
+import CierreCajas from '../replicas/admin/CierreCajas.astro'
+
+/**
+ * La pantalla de cada paso de «Así viaja una noche». En el escenario fijo de escritorio el reporte de
+ * cierre se muestra en una ventana; en celular (`movil`), el paso de cierre pasa a la pantalla de las
+ * cajas, que es de celular.
+ */
+type ClavePantalla = 'portada' | 'pago' | 'qr' | 'puerta' | 'barra' | 'cierre'
+
+interface Props {
+  pantalla: ClavePantalla
+  movil?: boolean
+}
+
+const { pantalla, movil = false } = Astro.props
+const enVentana = pantalla === 'cierre' && !movil
+---
+
+{!enVentana ? (
+  <div class="pantalla-telefono relative drop-shadow-[0_30px_50px_rgba(0,0,0,0.6)]">
+    {pantalla === 'portada' && (
+      <Escala ancho={412} alto={866} etiqueta="La página de Aurora abierta desde el link, en el navegador del celular">
+        <Telefono url="crow.ar/aurora" fondo="#0a0a0a"><EventoPortada /></Telefono>
+      </Escala>
+    )}
+    {pantalla === 'pago' && (
+      <Escala ancho={412} alto={866} etiqueta="El checkout: los datos del comprador y la elección del medio de pago">
+        <Telefono url="crow.ar/checkout" fondo="#0a0a0a"><Checkout paso="metodo" /></Telefono>
+      </Escala>
+    )}
+    {pantalla === 'qr' && (
+      <Escala ancho={412} alto={866} etiqueta="La entrada de Lucía con su código QR">
+        <Telefono url="crow.ar/receipt" fondo="#0a0a0a"><QrEntrada /></Telefono>
+      </Escala>
+    )}
+    {pantalla === 'puerta' && (
+      <Escala ancho={412} alto={866} etiqueta="El escáner de la puerta: ticket válido, ingreso autorizado">
+        <Telefono fondo="#000"><Escaner estado="valido" /></Telefono>
+      </Escala>
+    )}
+    {pantalla === 'barra' && (
+      <Escala ancho={412} alto={866} etiqueta="El retiro en la barra: el QR del pedido para que el barman lo escanee">
+        <Telefono url="crow.ar/retiro" fondo="#0a0a0a"><Retiro /></Telefono>
+      </Escala>
+    )}
+    {pantalla === 'cierre' && (
+      <Escala ancho={412} alto={866} etiqueta="El cierre del evento: cada barra cuenta su efectivo contra lo esperado">
+        <Telefono fondo="#000"><CierreCajas /></Telefono>
+      </Escala>
+    )}
+  </div>
+) : (
+  <div class="pantalla-ventana relative">
+    <div class="overflow-hidden rounded-[14px] shadow-[0_2px_4px_rgb(0_0_0/.4),0_30px_60px_-20px_rgb(0_0_0/.7)]">
+      <Escala ancho={900} alto={760} etiqueta="El reporte de cierre de Aurora: resultado neto contra proyectado, ingresos por origen y por método, y las cajas por puesto">
+        <Ventana ancho={900} alto={760} url="admin.crow.ar/r/aurora" fade><ReportePagina parte="arriba" /></Ventana>
+      </Escala>
+    </div>
+  </div>
+)}

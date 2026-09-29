@@ -1,0 +1,86 @@
+---
+import Icon from '../ui/Icon.astro'
+import Rasgo from '../ui/Rasgo.astro'
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import Ventana from '../marcos/Ventana.astro'
+import Pos from '../replicas/admin/Pos.astro'
+import Recibo from '../replicas/admin/Recibo.astro'
+import Retiro from '../replicas/cliente/Retiro.astro'
+import type { NombreIcono } from '../ui/lucide'
+import { enlaceWhatsapp } from '../../data/oferta'
+
+const rasgos: { icono: NombreIcono; titulo: string; texto: string }[] = [
+  { icono: 'shopping-cart', titulo: 'Punto de venta del evento', texto: 'El catálogo del evento con sus precios: tocás, elegís cómo paga —efectivo, tarjeta, Mercado Pago o saldo— y cobrás.' },
+  { icono: 'user-round', titulo: 'Cliente por DNI y saldo', texto: 'Asociás la compra al cliente con su DNI y descontás de su saldo prepago, o se lo cargás en el momento.' },
+  { icono: 'receipt', titulo: 'Un recibo con QR', texto: 'El recibo sale con el QR de todo el pedido: el barman lo escanea y sirve todo de una vez, también en ventas sin DNI.' },
+  { icono: 'qr-code', titulo: 'Retiro sin fila', texto: 'Lo comprado por adelantado se retira con un QR: el invitado elige qué retirar y el barman escanea.' },
+  { icono: 'package-check', titulo: 'Stock que se descuenta solo', texto: 'En operación completa, cada venta descuenta los insumos y te avisa cuando algo viene justo.' },
+  { icono: 'lock', titulo: 'Un PIN por bartender', texto: 'Cada puesto abre su sesión de POS y cada bartender entra con su PIN: sabés quién cobró qué.' },
+]
+---
+
+<section id="barra" data-nav-dia class="tema-dia overflow-hidden py-24 sm:py-32">
+  <div class="contenedor">
+    <div class="revelar max-w-3xl">
+      <p class="antetitulo"><span class="rn">V</span>Barra</p>
+      <h2 class="titulo-lg mt-4">Cobrás rápido. <em>Se retira sin fila.</em></h2>
+      <p class="bajada mt-5 max-w-2xl">Un punto de venta pensado para la barra de una noche llena. Se usa desde el navegador o con la app de Crow para Windows, que además imprime el recibo en tu impresora térmica.</p>
+    </div>
+
+    <!-- Composición: el POS de la computadora, el recibo que sale y el retiro en el celular del invitado -->
+    <div class="revelar relative mt-14 sm:mt-16">
+      <div class="relative mx-auto hidden max-w-[1160px] md:block">
+        <div class="relative ml-[8%] w-[78%] overflow-hidden rounded-[16px] shadow-[0_2px_4px_rgb(30_24_10/.08),0_40px_80px_-30px_rgb(30_24_10/.5)]">
+          <Escala ancho={1440} alto={910} etiqueta="El punto de venta de la barra: el catálogo del evento, el checkout con el cliente y el medio de pago, y el pedido en curso">
+            <Ventana ancho={1440} alto={910} url="admin.crow.ar/pos"><Pos /></Ventana>
+          </Escala>
+        </div>
+
+        <div class="absolute -bottom-[9%] left-0 w-[20%] drop-shadow-[0_30px_50px_rgba(30,24,10,0.4)]">
+          <div class="aparece absolute -top-[12%] left-[4%] z-10 flex items-center gap-2 whitespace-nowrap rounded-2xl bg-ink px-3.5 py-2.5 text-[13px] font-semibold text-ivory shadow-lg" style="--retraso:400ms">
+            <Icon name="qr-code" class="size-4 text-gold" />El pedido, con su QR
+          </div>
+          <Escala ancho={412} alto={866} etiqueta="El retiro en la barra: el invitado muestra el QR de su pedido en el celular">
+            <Telefono url="crow.ar/retiro" fondo="#0a0a0a"><Retiro /></Telefono>
+          </Escala>
+        </div>
+
+        <div class="absolute -top-[6%] right-0 w-[17%] rotate-[3deg]">
+          <div class="drop-shadow-[0_24px_30px_rgba(30,24,10,0.35)]">
+            <Escala ancho={290} alto={590} etiqueta="El recibo de la barra impreso en la térmica: el detalle del pedido, el total, el medio de pago y el QR para servirlo">
+              <Recibo />
+            </Escala>
+          </div>
+          <div class="aparece absolute -bottom-[3%] -left-[22%] flex -rotate-[3deg] items-center gap-2 whitespace-nowrap rounded-2xl bg-ink px-3.5 py-2.5 text-[13px] font-semibold text-ivory shadow-lg" style="--retraso:1s">
+            <Icon name="printer" class="size-4 text-gold" />El recibo sale solo
+          </div>
+        </div>
+      </div>
+
+      <!-- En celular: el retiro y el recibo -->
+      <div class="relative mx-auto flex max-w-[380px] items-start justify-center md:hidden">
+        <div class="relative z-10 w-[62%] drop-shadow-[0_24px_40px_rgba(30,24,10,0.35)]">
+          <Escala ancho={412} alto={866} etiqueta="El retiro en la barra: el invitado muestra el QR de su pedido en el celular">
+            <Telefono url="crow.ar/retiro" fondo="#0a0a0a"><Retiro /></Telefono>
+          </Escala>
+        </div>
+        <div class="-ml-[8%] mt-[14%] w-[46%] rotate-[4deg] drop-shadow-[0_18px_24px_rgba(30,24,10,0.3)]">
+          <Escala ancho={290} alto={590} etiqueta="El recibo de la barra con el QR del pedido">
+            <Recibo />
+          </Escala>
+        </div>
+      </div>
+    </div>
+
+    <ul class="mt-24 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {rasgos.map((r, i) => <Rasgo icono={r.icono} titulo={r.titulo} texto={r.texto} retraso={(i % 3) * 70} />)}
+    </ul>
+
+    <div class="revelar mt-14">
+      <a href={enlaceWhatsapp('Hola! Quiero ver cómo funciona la barra de Crow.')} target="_blank" rel="noopener" class="boton boton-tinta">
+        <Icon name="message-circle" class="size-[18px]" stroke={2.2} />Quiero ver la barra en acción
+      </a>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,42 @@
+---
+import Qr from './Qr.astro'
+import { pesosExactos } from '../../../data/oferta'
+
+/**
+ * Réplica del QR en pantalla completa (client/src/pages/qr-page.tsx, `layout=ticket`): la entrada
+ * blanca que sube desde abajo sobre negro, con el QR grande, la línea punteada con sus dos muescas
+ * y el nombre y precio del tipo. Es lo que se le muestra al guardia. QR real y escaneable.
+ * Va dentro de <Telefono url="crow.ar/qr"> (viewport de 390 × 704).
+ */
+interface Props {
+  nombre?: string
+  precio?: number
+  ingreso?: string
+}
+
+const { nombre = 'General', precio = 14000, ingreso } = Astro.props
+---
+
+<div class="app-cliente dark relative flex h-full w-full flex-col overflow-hidden bg-black text-white">
+  <header class="z-10 bg-black px-6 py-4">
+    <span class="-ml-2 inline-flex h-9 items-center rounded-xl px-3 text-sm font-medium text-[#8E8E93]">Cerrar</span>
+  </header>
+  <main class="mx-auto flex min-h-0 w-full max-w-sm flex-1 flex-col justify-end px-5">
+    <article class="flex flex-col rounded-t-[1.75rem] bg-white text-zinc-950 shadow-[0_-18px_50px_-28px_rgba(255,255,255,0.45)]">
+      {ingreso && <p class="px-6 pt-6 text-center text-sm font-semibold text-amber-800">{ingreso}</p>}
+      <div class="flex shrink-0 items-center justify-center px-6 pb-7 pt-8">
+        <Qr class="aspect-square w-full max-w-[320px]" />
+      </div>
+
+      <div class="relative border-t-[3px] border-dotted border-zinc-300" aria-hidden="true">
+        <span class="absolute left-0 top-1/2 size-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black"></span>
+        <span class="absolute right-0 top-1/2 size-10 translate-x-1/2 -translate-y-1/2 rounded-full bg-black"></span>
+      </div>
+
+      <div class="shrink-0 px-8 pb-12 pt-8 text-center">
+        <p class="text-3xl font-extrabold tracking-tight text-zinc-950">{nombre}</p>
+        <p class="mt-2 text-xl font-bold tabular-nums text-zinc-500">{pesosExactos(precio)}</p>
+      </div>
+    </article>
+  </main>
+</div>

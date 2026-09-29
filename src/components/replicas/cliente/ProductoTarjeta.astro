@@ -1,0 +1,45 @@
+---
+import Icon from '../../ui/Icon.astro'
+import Bebida from './Bebida.astro'
+import { pesosExactos } from '../../../data/oferta'
+import type { Consumo } from '../../../data/demo'
+
+/**
+ * Réplica de `ProductShelfRow` / `MinimalProductCard` (client/src/pages/event-detail-page.tsx),
+ * diseño clásico: tarjeta 4:5 con borde, degradé oscuro, nombre arriba y precio abajo. Sumar es el
+ * círculo blanco con "+"; con cantidad aparece "−" y la insignia con el número.
+ * La foto del producto es una ilustración original (ver Bebida.astro).
+ */
+interface Props {
+  consumo: Consumo
+  cantidad?: number
+}
+
+const { consumo, cantidad = 0 } = Astro.props
+---
+
+<div class="group relative aspect-[4/5] w-full overflow-hidden rounded-2xl border border-white/[0.07] bg-zinc-950 text-left">
+  <Bebida arte={consumo.arte} uid={`b-${consumo.id}`} class="absolute inset-0 h-full w-full" />
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/95"></div>
+  <div class="pointer-events-none absolute inset-x-0 top-0 z-[11] px-3 pt-3 pr-12">
+    <p class="text-[15px] font-semibold leading-tight text-white">{consumo.nombre}</p>
+  </div>
+  <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[11] px-3 pb-3 pr-12">
+    <p class="text-base font-bold tabular-nums text-white/85">{pesosExactos(consumo.precio)}</p>
+  </div>
+
+  {cantidad > 0 ? (
+    <div class="absolute right-2.5 top-2.5 z-20 flex items-center gap-1.5">
+      <span class="flex size-7 items-center justify-center rounded-full bg-black/75 text-white shadow-lg">
+        <Icon name="minus" class="size-3.5" stroke={2.5} />
+      </span>
+      <div class="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-white px-1.5 shadow-[0_8px_22px_-8px_rgba(0,0,0,0.75)]">
+        <span class="block text-xs font-bold leading-none tabular-nums text-black">{cantidad}</span>
+      </div>
+    </div>
+  ) : (
+    <span class="pointer-events-none absolute bottom-2.5 right-2.5 z-20 flex size-7 items-center justify-center rounded-full bg-white text-black">
+      <Icon name="plus" class="size-3.5" stroke={2.5} />
+    </span>
+  )}
+</div>

@@ -1,0 +1,60 @@
+---
+import Rasgo from '../ui/Rasgo.astro'
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import Escaner from '../replicas/admin/Escaner.astro'
+import type { NombreIcono } from '../ui/lucide'
+
+const estados = [
+  { estado: 'buscando', titulo: 'Apunta y lee', texto: 'La cámara busca el QR de la entrada.', etiqueta: 'El escáner de la puerta buscando el QR de una entrada' },
+  { estado: 'valido-vip', titulo: 'Entra', texto: 'Verde, con el nombre y el tipo de entrada.', etiqueta: 'Resultado del escaneo: ticket válido, entrada VIP, ingreso autorizado' },
+  { estado: 'usado', titulo: 'Ya usada', texto: 'Rojo: esa entrada ya entró.', etiqueta: 'Resultado del escaneo: entrada ya usada' },
+  { estado: 'lista', titulo: 'No pasa', texto: 'Lista de admisión: el motivo, a la vista.', etiqueta: 'Resultado del escaneo: persona en la lista de admisión, con el motivo' },
+] as const
+
+const rasgos: { icono: NombreIcono; titulo: string; texto: string }[] = [
+  { icono: 'scan-qr-code', titulo: 'QR o DNI', texto: 'Leé el QR de la entrada o el código de barras del DNI con la cámara del celular.' },
+  { icono: 'clock', titulo: 'Horario de ingreso', texto: 'Cada tipo de entrada puede tener su ventana: pasado ese horario, no entra.' },
+  { icono: 'id-card', titulo: 'Edad mínima', texto: 'Marcás el evento +18 y la puerta controla la fecha de nacimiento del documento.' },
+  { icono: 'user-x', titulo: 'Lista de admisión', texto: 'Cargás DNI, motivo y foto de quien no puede entrar. La puerta lo frena aunque tenga entrada.' },
+  { icono: 'door-open', titulo: 'Reingreso a tu manera', texto: 'Podés permitir salir y volver a entrar, o que la segunda vez cuente como «ya usada».' },
+  { icono: 'shield-check', titulo: 'Cada uno ve lo suyo', texto: 'El equipo de seguridad ve únicamente los eventos donde lo asignaste.' },
+]
+---
+
+<section id="puerta" class="tema-noche relative overflow-hidden py-24 sm:py-32">
+  <div class="fondo-puerta pointer-events-none absolute inset-x-0 top-0 h-[70%]" aria-hidden="true"></div>
+  <div class="contenedor relative">
+    <div class="revelar mx-auto max-w-3xl text-center">
+      <p class="antetitulo"><span class="rn">IV</span>Puerta</p>
+      <h2 class="titulo-lg mt-4">Verde entra. <em>Rojo no.</em></h2>
+      <p class="bajada mx-auto mt-5 max-w-2xl">El guardia lee el QR o el DNI con el celular y sabe al instante si esa persona puede pasar, con qué entrada y, si no puede, por qué. Sin listas de papel y sin discutir en la puerta.</p>
+    </div>
+
+    <div class="revelar -mx-5 mt-14 overflow-x-auto px-5 pb-6 sin-barra sm:-mx-8 sm:px-8 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
+      <ul class="mx-auto flex w-max snap-x snap-mandatory gap-6 lg:grid lg:w-auto lg:max-w-[1120px] lg:grid-cols-4 lg:gap-8">
+        {estados.map((e) => (
+          <li class="w-[230px] shrink-0 snap-center lg:w-auto">
+            <div class="drop-shadow-[0_28px_40px_rgba(0,0,0,0.6)]">
+              <Escala ancho={412} alto={866} etiqueta={e.etiqueta}>
+                <Telefono fondo="#000"><Escaner estado={e.estado} /></Telefono>
+              </Escala>
+            </div>
+            <p class="mt-6 text-center text-[16px] font-semibold" style="color:var(--fg)">{e.titulo}</p>
+            <p class="mx-auto mt-1 max-w-[16rem] text-center text-[14.5px] leading-snug" style="color:var(--fg-3)">{e.texto}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <ul class="mt-20 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+      {rasgos.map((r, i) => <Rasgo icono={r.icono} titulo={r.titulo} texto={r.texto} retraso={(i % 3) * 70} />)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .fondo-puerta {
+    background: radial-gradient(48rem 24rem at 50% 0%, rgb(194 168 124 / .1), transparent 70%);
+  }
+</style>

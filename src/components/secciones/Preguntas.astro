@@ -1,0 +1,84 @@
+---
+import Icon from '../ui/Icon.astro'
+import { enlaceWhatsapp } from '../../data/oferta'
+
+/**
+ * Cada respuesta sale de cómo funciona el producto hoy (docs/CHECKOUT_PAYMENTS_AND_BALANCE.md,
+ * EVENTS_TICKETS_AND_ACCESS.md, INVENTORY_POS_AND_PICKUPS.md, TAURI_PRINTING_AND_DEPLOYMENT.md).
+ * No se promete lo que todavía no está conectado: precios por tanda en el checkout, POS sin internet
+ * ni el comprobante por WhatsApp.
+ */
+const preguntas = [
+  {
+    p: '¿Mis invitados tienen que descargar una app o crear una cuenta?',
+    r: 'No. Abren tu link en el navegador del celular, eligen sus entradas y completan sus datos una vez. Las entradas les llegan por mail con su QR y las ven en su comprobante web cuando quieran.',
+  },
+  {
+    p: '¿Cómo cobro?',
+    r: 'En la página del evento tus invitados pagan con Mercado Pago (tarjeta incluida), por transferencia con confirmación automática o con su saldo prepago. En la barra cobrás en efectivo, con tarjeta, con Mercado Pago o con saldo. Para Mercado Pago conectás tu cuenta a Crow.',
+  },
+  {
+    p: '¿Cómo se controla la puerta? ¿Necesito algún lector?',
+    r: 'No hace falta ningún equipo especial: el guardia usa la cámara de su celular para leer el QR de la entrada o el código de barras del DNI. Ve el resultado en verde o en rojo, con el nombre y el tipo de entrada.',
+  },
+  {
+    p: '¿Qué pasa si alguien intenta entrar dos veces o con una captura?',
+    r: 'Cada QR es único y se valida contra el sistema: la segunda lectura aparece en rojo como «ya usada». Si permitís el reingreso, cada salida y cada vuelta a entrar quedan registradas.',
+  },
+  {
+    p: '¿Puedo impedir la entrada de alguien?',
+    r: 'Sí. En la lista de admisión del evento cargás su DNI, el motivo y, si querés, una foto. Aunque tenga entrada, la puerta lo frena y le muestra el motivo al guardia.',
+  },
+  {
+    p: '¿Necesito una computadora o una impresora?',
+    r: 'Podés operar todo desde el navegador y el celular. Si querés imprimir el recibo de la barra con su QR o el resumen de caja, instalás la app de Crow para Windows y usás tu impresora térmica.',
+  },
+  {
+    p: '¿Funciona sin internet?',
+    r: 'Crow necesita conexión: la puerta, la barra y el panel consultan al sistema en el momento. Pensá en buen wifi o buenos datos en cada puesto.',
+  },
+  {
+    p: '¿Y si trabajo con promotores?',
+    r: 'Cada promotor tiene su link de venta por evento y ve sólo sus ventas. Vos ves quién vendió cuánto en el panel y en el reporte de cierre. También podés sumar promotores generales, que arman su propia cartera.',
+  },
+  {
+    p: '¿Sirve si sólo vendo entradas?',
+    r: 'Sí. Cada evento elige su modo: sólo entradas, entradas y consumos, u operación completa con recetas, compras y descuento de stock.',
+  },
+  {
+    p: '¿Puedo compartir el reporte de cierre?',
+    r: 'Sí, con un link. Quien lo abre ve el reporte del evento cerrado, no el resto de tu panel.',
+  },
+  {
+    p: '¿Cuánto cuesta?',
+    r: 'No hay un precio de lista: armamos la propuesta a medida de cada productora y de cada evento. Escribinos por WhatsApp, contanos qué necesitás y te respondemos.',
+  },
+]
+---
+
+<section id="preguntas" class="tema-noche border-t py-24 sm:py-32" style="border-color:var(--linea)">
+  <div class="contenedor grid gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20">
+    <div class="revelar lg:sticky lg:top-28 lg:self-start">
+      <p class="antetitulo"><span class="rn">X</span>Preguntas</p>
+      <h2 class="titulo-lg mt-4">Lo que <em>todos preguntan</em></h2>
+      <p class="bajada mt-5">¿Te quedó alguna duda? Escribinos y te contesta una persona, no un bot.</p>
+      <a href={enlaceWhatsapp('Hola! Tengo una pregunta sobre Crow.')} target="_blank" rel="noopener" class="boton boton-linea mt-7"><Icon name="message-circle" class="size-[18px]" stroke={2.2} />Preguntar por WhatsApp</a>
+    </div>
+
+    <div class="revelar divide-y border-y" style="--tw-divide-color:var(--linea);border-color:var(--linea)">
+      {preguntas.map((q, i) => (
+        <details class="pregunta group" open={i === 0}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-left text-[18px] font-semibold tracking-tight" style="color:var(--fg)">
+            {q.p}
+            <span class="grid size-8 shrink-0 place-items-center rounded-full transition-transform duration-300 group-open:rotate-45" style="background:var(--panel);box-shadow:0 0 0 1px var(--panel-borde);color:var(--fg-2)"><Icon name="plus" class="size-4" /></span>
+          </summary>
+          <p class="-mt-1 max-w-2xl pb-6 pr-12 text-[16.5px] leading-relaxed" style="color:var(--fg-2)">{q.r}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .pregunta summary::-webkit-details-marker { display: none; }
+</style>

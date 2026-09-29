@@ -1,0 +1,85 @@
+---
+import Icon from '../ui/Icon.astro'
+import Rasgo from '../ui/Rasgo.astro'
+import Escala from '../marcos/Escala.astro'
+import Telefono from '../marcos/Telefono.astro'
+import EventoEntradas from '../replicas/cliente/EventoEntradas.astro'
+import EventoConsumos from '../replicas/cliente/EventoConsumos.astro'
+import type { NombreIcono } from '../ui/lucide'
+import { enlaceWhatsapp } from '../../data/oferta'
+
+const rasgos: { icono: NombreIcono; titulo: string; texto: string }[] = [
+  { icono: 'link', titulo: 'Un link para cada evento', texto: 'crow.ar/tu-evento: fácil de pegar en Instagram, en WhatsApp o en un QR.' },
+  { icono: 'smartphone', titulo: 'Sin app y sin cuenta', texto: 'Se abre desde el navegador de cualquier celular. El invitado completa sus datos una vez y listo.' },
+  { icono: 'ticket', titulo: 'Entradas por tipo, con cupo', texto: 'Early, General, VIP: cada una con su precio, su cupo y su horario de ingreso.' },
+  { icono: 'map-pin', titulo: 'Flyer, lugar y mapa', texto: 'Tu arte como portada, la dirección y la ubicación a un toque.' },
+  { icono: 'credit-card', titulo: 'Cobro sin vueltas', texto: 'Mercado Pago, tarjeta o transferencia con confirmación automática. Sin comprobantes para revisar.' },
+  { icono: 'gift', titulo: 'Cortesías e invitaciones', texto: 'Invitás por mail con entradas, y hasta tragos, sin costo. Se canjean desde un link.' },
+]
+
+const consumos: { icono: NombreIcono; texto: string }[] = [
+  { icono: 'wine', texto: 'Tragos y botellas con su foto y su precio, elegidos por vos para cada evento.' },
+  { icono: 'qr-code', texto: 'Cada consumo tiene su QR: se retira solo o en grupo, cuando el invitado quiera.' },
+  { icono: 'clock', texto: 'Podés abrir la venta de consumos más tarde que la de entradas.' },
+  { icono: 'wallet', texto: 'Con saldo prepago, el invitado carga plata y la gasta en la barra.' },
+]
+---
+
+<section id="pagina" data-nav-dia class="tema-dia overflow-hidden py-24 sm:py-32">
+  <div class="contenedor">
+    <div class="revelar max-w-3xl">
+      <p class="antetitulo"><span class="rn">III</span>La página del evento</p>
+      <h2 class="titulo-lg mt-4">Tu link. Tu evento. <em>Sin descargar nada.</em></h2>
+      <p class="bajada mt-5 max-w-2xl">Cada evento tiene su propia página, con tu flyer, tu lugar y tus entradas. Tus invitados la abren desde el link y compran en un minuto. Probala: es la de verdad, con datos de ejemplo.</p>
+    </div>
+
+    <div class="mt-14 grid items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-20">
+      <div class="revelar flex flex-col items-center">
+        <div class="halo w-[min(80%,330px)] drop-shadow-[0_34px_50px_rgba(30,24,10,0.35)]">
+          <Escala ancho={412} alto={866} etiqueta="La selección de entradas de Aurora, para probar: sumá y restá entradas y mirá cómo cambia el total" interactivo>
+            <Telefono url="crow.ar/aurora" fondo="#0a0a0a">
+              <EventoEntradas interactivo />
+            </Telefono>
+          </Escala>
+        </div>
+        <p class="mt-8 flex items-center gap-2 text-[14px] font-medium" style="color:var(--fg-3)">
+          <Icon name="mouse-pointer-click" class="size-4" />Tocá el + y el − para elegir tus entradas
+        </p>
+      </div>
+
+      <div>
+        <ul class="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+          {rasgos.map((r, i) => <Rasgo icono={r.icono} titulo={r.titulo} texto={r.texto} retraso={i * 60} />)}
+        </ul>
+        <a href={enlaceWhatsapp('Hola! Quiero armar la página de mi próximo evento en Crow.')} target="_blank" rel="noopener" class="revelar boton boton-tinta mt-10">
+          <Icon name="message-circle" class="size-[18px]" stroke={2.2} />Quiero mi página
+        </a>
+      </div>
+    </div>
+
+    <div class="revelar tarjeta mt-24 grid items-center gap-12 overflow-hidden p-8 sm:p-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-16">
+      <div>
+        <p class="antetitulo">Consumos por adelantado</p>
+        <h3 class="titulo-md mt-3">Que la primera copa ya esté paga.</h3>
+        <p class="texto mt-4">
+          Si habilitás la barra para el evento, tus invitados suman tragos y botellas al mismo carrito que las entradas.
+          Cada consumo genera su propio QR y se retira en la barra, sin hacer fila para pagar.
+        </p>
+        <ul class="mt-7 space-y-4 text-[16px]" style="color:var(--fg-2)">
+          {consumos.map((c) => (
+            <li class="flex gap-3"><span class="mt-0.5" style="color:var(--acento)"><Icon name={c.icono} class="size-5" /></span><span>{c.texto}</span></li>
+          ))}
+        </ul>
+      </div>
+      <div class="relative mx-auto w-[min(78%,300px)]">
+        <div class="drop-shadow-[0_30px_50px_rgba(30,24,10,0.35)]">
+          <Escala ancho={412} alto={866} etiqueta="La barra de Aurora en la página del evento: tragos con su foto y su precio, para sumar al carrito">
+            <Telefono url="crow.ar/aurora" fondo="#0a0a0a">
+              <EventoConsumos estante="glass" />
+            </Telefono>
+          </Escala>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

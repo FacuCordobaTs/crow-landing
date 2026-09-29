@@ -1,0 +1,31 @@
+---
+import { pesosExactos } from '../../../data/oferta'
+
+/**
+ * Réplica de `MinimalCheckoutRow` (client/src/pages/event-detail-page.tsx): cantidad de ítems y
+ * total a la izquierda, botón blanco a la derecha.
+ */
+interface Props {
+  items: number
+  total: number
+  etiqueta?: string
+  habilitado?: boolean
+}
+
+const { items, total, etiqueta = 'Continuar', habilitado = true } = Astro.props
+---
+
+<div class="flex items-center gap-4">
+  <div class="min-w-0">
+    <p class="js-items text-[11px] font-medium uppercase tracking-[0.14em] text-white/40">{items} {items === 1 ? 'ítem' : 'ítems'}</p>
+    <p class="js-total text-[22px] font-bold tabular-nums tracking-tight text-white">{pesosExactos(total)}</p>
+  </div>
+  <button
+    type="button"
+    tabindex="-1"
+    class:list={[
+      'js-continuar ml-auto h-[3.25rem] flex-1 rounded-full px-6 text-[16px] font-semibold',
+      habilitado ? 'bg-white text-black' : 'bg-white/15 text-white/40',
+    ]}
+  >{etiqueta}</button>
+</div>
